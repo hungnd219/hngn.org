@@ -53,6 +53,18 @@ window.HNGN_PHOTOS = {
     "h": 1333
    },
    {
+    "id": "2018-06-cajon-del-maipo-2",
+    "caption": "Cajon del Maipo, Jun 2018",
+    "w": 1944,
+    "h": 1296
+   },
+   {
+    "id": "2018-06-cajon-del-maipo",
+    "caption": "Cajon del Maipo, Jun 2018",
+    "w": 1944,
+    "h": 1296
+   },
+   {
     "id": "2018-05-hanover",
     "caption": "Hanover, May 2018",
     "w": 2000,
@@ -89,14 +101,38 @@ window.HNGN_PHOTOS = {
     "h": 1333
    },
    {
+    "id": "2017-12-paris-2",
+    "caption": "Paris, Dec 2017",
+    "w": 2000,
+    "h": 1333
+   },
+   {
     "id": "2017-12-paris",
     "caption": "Paris, Dec 2017",
     "w": 2000,
     "h": 1333
    },
    {
+    "id": "2017-12-istanbul",
+    "caption": "Istanbul, Dec 2017",
+    "w": 2000,
+    "h": 1333
+   },
+   {
+    "id": "2017-12-barcelona-2",
+    "caption": "Barcelona, Dec 2017",
+    "w": 2000,
+    "h": 1333
+   },
+   {
     "id": "2017-12-barcelona",
     "caption": "Barcelona, Dec 2017",
+    "w": 1333,
+    "h": 2000
+   },
+   {
+    "id": "2017-11-zakopane",
+    "caption": "Zakopane, Nov 2017",
     "w": 2000,
     "h": 1333
    },
@@ -113,6 +149,12 @@ window.HNGN_PHOTOS = {
     "h": 1333
    },
    {
+    "id": "2017-03-san-francisco-3",
+    "caption": "San Francisco, Mar 2017",
+    "w": 2000,
+    "h": 1333
+   },
+   {
     "id": "2017-03-san-francisco-2",
     "caption": "San Francisco, Mar 2017",
     "w": 2000,
@@ -125,10 +167,16 @@ window.HNGN_PHOTOS = {
     "h": 1333
    },
    {
-    "id": "2017-03-denver",
+    "id": "2017-03-denver-2",
     "caption": "Denver, Mar 2017",
     "w": 1333,
     "h": 2000
+   },
+   {
+    "id": "2017-03-denver",
+    "caption": "Denver, Mar 2017",
+    "w": 2000,
+    "h": 1333
    },
    {
     "id": "2017-03-dallas",
@@ -161,16 +209,34 @@ window.HNGN_PHOTOS = {
     "h": 1333
    },
    {
+    "id": "2016-04-dresden",
+    "caption": "Dresden, Apr 2016",
+    "w": 2000,
+    "h": 1333
+   },
+   {
     "id": "2016-04-berlin",
     "caption": "Berlin, Apr 2016",
     "w": 1333,
     "h": 2000
    },
    {
-    "id": "2016-03-berlin",
+    "id": "2016-04-amsterdam",
+    "caption": "Amsterdam, Apr 2016",
+    "w": 2000,
+    "h": 1333
+   },
+   {
+    "id": "2016-03-berlin-2",
     "caption": "Berlin, Mar 2016",
     "w": 1333,
     "h": 2000
+   },
+   {
+    "id": "2016-03-berlin",
+    "caption": "Berlin, Mar 2016",
+    "w": 2000,
+    "h": 1333
    },
    {
     "id": "2015-03-boston",
@@ -179,10 +245,16 @@ window.HNGN_PHOTOS = {
     "h": 1334
    },
    {
-    "id": "2015-01-narita",
+    "id": "2015-01-narita-2",
     "caption": "Narita, Jan 2015",
     "w": 2000,
     "h": 1333
+   },
+   {
+    "id": "2015-01-narita",
+    "caption": "Narita, Jan 2015",
+    "w": 2000,
+    "h": 1334
    }
   ]
  },
@@ -194,6 +266,18 @@ window.HNGN_PHOTOS = {
     "caption": "Ho Chi Minh City, Oct 2026",
     "w": 2000,
     "h": 1333
+   },
+   {
+    "id": "2025-08-singapore",
+    "caption": "Singapore, Aug 2025",
+    "w": 1334,
+    "h": 2000
+   },
+   {
+    "id": "2025-08-b-seri-begawan",
+    "caption": "B. Seri Begawan, Aug 2025",
+    "w": 1333,
+    "h": 2000
    },
    {
     "id": "2018-07-taipei-2",

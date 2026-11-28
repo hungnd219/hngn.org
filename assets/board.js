@@ -556,7 +556,13 @@
     if (!it || it.fixed) return;
     if (it.copy) {
       e.preventDefault();
-      const done = () => { it.opened = true; refreshStatus(r, side); };
+      const done = () => {
+        it.opened = true; refreshStatus(r, side);
+        // the status column is hidden on phones, so the address itself briefly flips to COPIED
+        r.place.write('COPIED', { stagger: 22 }); r.place.tone('amber');
+        clearTimeout(it.copyT);
+        it.copyT = setTimeout(() => { if (r.data.item === it) { r.place.write(r.data.place, { stagger: 22 }); r.place.tone(''); } }, 2000);
+      };
       const fallback = () => {
         const ta = h('textarea', null, { 'aria-hidden': 'true', style: 'position:fixed;opacity:0' });
         ta.value = it.copy; document.body.append(ta); ta.select();
@@ -757,6 +763,7 @@
     setVars();
     if (changed) build();
     const inGallery = root.classList.contains('gal');
+    const scrollY = window.scrollY; // hiding a long gallery to measure would otherwise jump the page
     root.classList.remove('gal'); // measure the board itself, not the gallery
     fitTicker(); // fixed tile count, so the board can be measured with it in place
     // refine from the real size (everything scales with --tw); on larger screens also fit the height
@@ -765,7 +772,7 @@
     if (mode === 'full') exact = Math.min(exact, Math.max(16, tw * (innerHeight - 2 * gutter) / root.offsetHeight));
     const next = Math.max(10, snap(Math.min(exact, 30)));
     if (next !== tw) { tw = next; setVars(); }
-    if (inGallery) { root.classList.add('gal'); sizeStage(); }
+    if (inGallery) { root.classList.add('gal'); sizeStage(); window.scrollTo(0, scrollY); }
   }
 
   // ---------- screens ----------
@@ -787,7 +794,8 @@
     top.forEach((r, i) => {
       r.data = s.rows[i] || EMPTY;
       if (r.data.item) { r.data.item.opened = false; r.data.item.hover = false; }
-      fillRow(r, 'top', boot ? { delay: 700 + i * 170, cap: CFG.bootCap } : { delay: 60 + i * 90 });
+      // on first load departures (above) fill first, then this panel
+      fillRow(r, 'top', boot ? { delay: 1400 + i * 170, cap: CFG.bootCap } : { delay: 60 + i * 90 });
       if (r.hit) { setHit(r); setLabel(r, 'top'); r.el.classList.remove('hover'); }
     });
     markSelected();
@@ -944,7 +952,10 @@
         });
         G.gridFor = gid;
       }
+      // the drop-in plays once, then the class goes, so nothing can replay it (e.g. if the grid is re-shown)
+      clearTimeout(G.flipinT);
       G.grid.classList.toggle('flipin', animate && !reduced());
+      if (animate) G.flipinT = setTimeout(() => G.grid.classList.remove('flipin'), g.items.length * 35 + 600);
       document.title = `${g.title} · ${TITLE}`;
     } else {
       G.grid.hidden = true; G.single.hidden = false;
@@ -1114,8 +1125,8 @@
       openGallery(start.gid, start.n);
     } else {
       show(state.screen, { boot: true });
-      bottom.forEach((r, i) => fillRow(r, 'bottom', { delay: 1500 + i * 170, cap: CFG.bootCap }));
-      if (state.song) playSong(state.song, { delay: 2600, cap: CFG.bootCap });
+      bottom.forEach((r, i) => fillRow(r, 'bottom', { delay: 600 + i * 170, cap: CFG.bootCap }));
+      if (state.song) playSong(state.song, { delay: 2700, cap: CFG.bootCap });
     }
     state.booted = true;
 
@@ -1126,8 +1137,15 @@
       shuffleLoop();
     }, reduced() ? 0 : 3800);
 
-    let raf = 0;
-    addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); });
+    let raf = 0, lastW = document.documentElement.clientWidth;
+    addEventListener('resize', () => {
+      const w = document.documentElement.clientWidth;
+      // phones fire a resize whenever scrolling shows or hides the browser's toolbar; the board's
+      // size only depends on the width there, so a height-only change just refits the photo area
+      if (state.mode === 'compact' && w === lastW) { cancelAnimationFrame(raf); raf = requestAnimationFrame(sizeStage); return; }
+      lastW = w;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(layout);
+    });
     addEventListener('popstate', route);
     addEventListener('hashchange', route);
     addEventListener('keydown', (e) => {
