@@ -17,8 +17,20 @@ window.HNGN_PHOTOS = {
     "h": 2000
    },
    {
+    "id": "2024-02-tokyo",
+    "caption": "Tokyo, Feb 2024",
+    "w": 2000,
+    "h": 1333
+   },
+   {
     "id": "2022-12-los-angeles",
     "caption": "Los Angeles, Dec 2022",
+    "w": 2000,
+    "h": 1333
+   },
+   {
+    "id": "2018-08-doha-2",
+    "caption": "Doha, Aug 2018",
     "w": 2000,
     "h": 1333
    },
@@ -262,6 +274,18 @@ window.HNGN_PHOTOS = {
   "title": "Cats",
   "items": [
    {
+    "id": "2026-12-shark",
+    "caption": "Shark, Dec 2026",
+    "w": 2000,
+    "h": 1333
+   },
+   {
+    "id": "2026-12-orca",
+    "caption": "Orca, Dec 2026",
+    "w": 2000,
+    "h": 1333
+   },
+   {
     "id": "2026-10-ho-chi-minh-city",
     "caption": "Ho Chi Minh City, Oct 2026",
     "w": 2000,
@@ -278,6 +302,12 @@ window.HNGN_PHOTOS = {
     "caption": "B. Seri Begawan, Aug 2025",
     "w": 1333,
     "h": 2000
+   },
+   {
+    "id": "2024-02-tokyo",
+    "caption": "Tokyo, Feb 2024",
+    "w": 2000,
+    "h": 1333
    },
    {
     "id": "2018-07-taipei-2",
