@@ -303,6 +303,8 @@
     const n = [...(nameEl && nameEl.dataset.native ? nameEl.dataset.native : '').normalize('NFC').toUpperCase()];
     return n.length === NAME.length ? n : null;
   })();
+  // where the name leads: the page's own link home if it has one (article pages), else the site root
+  const HOME = (nameEl && nameEl.querySelector('a[href]') ? nameEl.querySelector('a[href]').getAttribute('href') : '') || '/';
   const TITLE = document.title;
   const IS404 = document.body.dataset.page === '404';
   // an article page: its text is shown inside the board's frame (see "articles" below)
@@ -673,7 +675,7 @@
     const s = screens[state.screen] || screens.home;
 
     // name
-    const nameA = h('a', 'name', { href: '/', 'aria-label': 'Hung Nguyen' });
+    const nameA = h('a', 'name', { href: HOME, 'aria-label': 'Hung Nguyen' });
     F.name.mount(nameA);
     lightCore();
     nameA.addEventListener('click', (e) => {
