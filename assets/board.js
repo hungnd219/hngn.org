@@ -1072,7 +1072,8 @@
 
   // ---------- articles ----------
   // An article page (<body data-page="article">) keeps the frame and the name header. In place of the
-  // panels it shows the page's <article>: the title as a row of tiles, and the text as it is in the HTML.
+  // panels it shows the page's <article>: the title and the date as rows of tiles, and the text as it
+  // is in the HTML. Tiles come in two sizes there: the board's own, and half as big again for the title.
   const R = { fields: [] };
 
   // words wrapped into lines of at most `max` tiles
@@ -1109,14 +1110,14 @@
     const sec = h('section', 'reader');
     const back = () => h('a', 'back', { href: DOC.dataset.back || '/' }, '← Back');
     const bar = h('div', 'ptitle', null, [svg(ICONS[DOC.dataset.icon] || ''), h('span', 'sect', null, DOC.dataset.section || ''), back()]);
-    const hero = h('div', 'doc-hero');
     R.fields = [];
-    // the title, and a draft's notice under it, as tiles (the text itself stays for screen readers)
-    [['h1', 'doc-title', Math.floor(SLOTS[state.mode] / big)], ['.flag', 'doc-flag', SLOTS[state.mode]]].forEach(([sel, cls, max]) => {
+    // the title and the date as tiles, each in place of its text (which stays for screen readers)
+    DOC.querySelectorAll('.doc-title, .doc-date').forEach((el) => el.remove());
+    [['h1', 'doc-title', Math.floor(SLOTS[state.mode] / big)], ['.date', 'doc-date', SLOTS[state.mode]]].forEach(([sel, cls, max]) => {
       const el = DOC.querySelector(sel);
       const box = el && tileBlock(cls, el.textContent, max);
       if (el) el.classList.toggle('sr', !!box);
-      if (box) hero.append(box);
+      if (box) el.before(box);
     });
     // chapter numbers are small tiles too; each flips in when it is scrolled to
     const seen = 'IntersectionObserver' in window && !reduced()
@@ -1141,7 +1142,7 @@
     });
     const top = h('button', 'back', { type: 'button' }, '↑ Top');
     top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }));
-    sec.append(bar, hero, DOC, h('div', 'doc-foot', null, [back(), top]));
+    sec.append(bar, DOC, h('div', 'doc-foot', null, [back(), top]));
     root.append(sec);
     root.classList.add('doc');
   }
@@ -1249,7 +1250,7 @@
 
     F.name.write(NAME, { stagger: 70, delay: 150, cap: CFG.bootCap });
     if (DOC) {
-      // the title flips in under the name, one line after another
+      // the title flips in under the name, then the date
       R.fields.forEach(([f, line], i) => f.write(line, { stagger: 45, delay: 700 + i * 350, cap: CFG.bootCap }));
       // a link to a note (#n12) or a chapter: the text has only now been put in place
       const at = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));

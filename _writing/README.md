@@ -16,22 +16,30 @@ With a new draft bundle (a folder holding `<slug>.md` and the pictures it refers
 This copies the Markdown here, converts every picture to WebP beside the page, and rewrites the page.
 To rebuild from the Markdown already here, leave the folder out. It needs Python 3 and Pillow.
 
+A new bundle replaces the Markdown here outright, so edits made only in this copy are lost unless the source
+has them too.
+
+The page's date comes from a date line in the Markdown if there is one, else from `--date 2026-12-11`, else
+from the page as last built (so a rebuild keeps it), else today.
+
 ## Publishing a draft
 
-1. Take the `**DRAFT ...**` line out of the Markdown and rebuild. The page then also stops telling search
-   engines to stay away.
+1. Take the `**DRAFT ...**` line out of the Markdown and rebuild, with `--date` set to the day it goes out.
+   The line is not shown on the page, but while it is there the page tells search engines to stay away.
 2. In `index.html`, in the Writing section, wrap the title in `<a href="/just-rigid-enough/">` and set
    `data-status="ON TIME" data-hover="OPEN"`.
 
 ## What the Markdown may hold
 
-- `# Title` first. Then, in any order: a notice in bold (`**DRAFT ...**`), a standfirst in italics, and a
-  `By ...` line.
+- `# Title` first. Then, in any order: a notice in bold (`**DRAFT ...**`), a standfirst in italics, a
+  `By ...` line and a date on its own line (`11 Dec 2026`, `December 11, 2026` or `2026-12-11`). The page
+  shows the title, the standfirst and the date; the byline goes into the page's author tag only.
 - `## I. Chapter` headings (the number becomes tiles), `###` sub-headings, paragraphs, lists, `>` quotes,
   and `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`.
 - A picture on its own line: `![description](exhibits/exhibit-01.jpg)`. An italic paragraph directly above
-  it is its caption (`*Exhibit 1. ...*`).
+  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text.
 - A paragraph holding only `◆` is a break inside a chapter.
 - Note numbers are Unicode superscripts in the text (¹ ² ³); they link to the numbered list under `## Notes`.
+- A backslash keeps the next character as it is (`\~`, `\*`).
 
 Tables, code blocks and raw HTML are not handled: the build stops and says so.

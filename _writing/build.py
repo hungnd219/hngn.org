@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds an article page for hngn.org from a Markdown file.
 
-    python3 _writing/build.py <slug> [bundle-folder]
+    python3 _writing/build.py <slug> [bundle-folder] [--date YYYY-MM-DD]
 
 Reads  _writing/<slug>.md
 Writes <slug>/index.html   (the page, shown inside the board's frame by assets/board.js)
@@ -9,8 +9,12 @@ Writes <slug>/index.html   (the page, shown inside the board's frame by assets/b
 With a bundle folder (an unzipped draft: <slug>.md plus the pictures it refers to), the Markdown is
 first copied to _writing/<slug>.md and each picture is converted to WebP beside the page.
 
+The date under the standfirst is, in this order: a date line in the Markdown, --date, the date the
+page already shows, today.
+
 Needs Python 3.9+ and Pillow (pip install pillow). See _writing/README.md for what the Markdown may hold.
 """
+import datetime
 import html
 import re
 import shutil
@@ -71,10 +75,13 @@ class Inline:
         n = int(m.group(0).translate(str.maketrans(SUP, '0123456789')))
         k = self.refs[n] = self.refs.get(n, 0) + 1
         rid = f'r{n}' if k == 1 else f'r{n}-{k}'
-        return self.keep(f'<a class="ref" id="{rid}" href="#n{n}" aria-label="Note {n}">{m.group(0)}</a>')
+        # ordinary digits, raised by the stylesheet: the superscript characters themselves come from
+        # different parts of a font (¹²³ apart from ⁴⁵⁶…), sometimes different fonts, and sit unevenly
+        return self.keep(f'<a class="ref" id="{rid}" href="#n{n}" aria-label="Note {n}">{n}</a>')
 
     def pieces(self, s, notes):
         s = re.sub(r'`([^`]+)`', lambda m: self.keep(f'<code>{esc(m.group(1))}</code>'), s)
+        s = re.sub(r'\\([!-/:-@\[-`{-~])', lambda m: self.keep(esc(m.group(1))), s)   # \~ is a plain ~
         s = re.sub(r'(?<!!)\[([^\]]+)\]\(([^()\s]+)\)', self.link, s)
         s = smart_quotes(esc(s))
         if notes:
@@ -105,7 +112,26 @@ def slug_of(text):
 
 
 # ---------------------------------------------------------------- blocks
-def build(slug, bundle=None):
+MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+
+def date_of(text):
+    """A line that is only a date: 11 Dec 2026, December 11, 2026 or 2026-12-11."""
+    t = text.strip().replace('.', '')
+    m = re.fullmatch(r'(\d{4})-(\d\d)-(\d\d)', t)
+    if m:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    m = re.fullmatch(r'(\d{1,2}) ([A-Za-z]{3,9}),? (\d{4})', t) or re.fullmatch(r'()([A-Za-z]{3,9}) (\d{1,2}), (\d{4})', t)
+    if not m:
+        return None
+    g = [x for x in m.groups() if x]
+    d, mon, y = (g[0], g[1], g[2]) if g[0].isdigit() else (g[1], g[0], g[2])
+    if mon[:3].title() not in MONTHS:
+        return None
+    return datetime.date(int(y), MONTHS.index(mon[:3].title()) + 1, int(d))
+
+
+def build(slug, bundle=None, date=None):
     src = HERE / f'{slug}.md'
     out = SITE / slug
     if bundle:
@@ -118,8 +144,8 @@ def build(slug, bundle=None):
     title = inl.render(blocks.pop(0)[2:], notes=False)
 
     # what sits between the title and the first chapter: a notice in bold (a draft's), the
-    # standfirst in italics, and the byline
-    flag = dek = byline = None
+    # standfirst in italics, the byline and a date. The page shows title, standfirst, date.
+    flag = dek = byline = day = None
     while blocks and not blocks[0].startswith('#'):
         b = blocks[0]
         if flag is None and re.fullmatch(r'\*\*[^*]+\*\*', b):
@@ -128,10 +154,18 @@ def build(slug, bundle=None):
             dek = inl.render(b[1:-1], notes=False)
         elif byline is None and b.startswith('By '):
             byline = inl.render(b, notes=False)
+        elif day is None and date_of(b):
+            day = date_of(b)
         else:
             break
         blocks.pop(0)
     draft = bool(flag and plain(flag).upper().startswith('DRAFT'))
+    if day is None and date:
+        day = datetime.date.fromisoformat(date)
+    if day is None and (out / 'index.html').exists():
+        m = re.search(r'<time datetime="(\d{4}-\d\d-\d\d)"', (out / 'index.html').read_text(encoding='utf-8'))
+        day = m and datetime.date.fromisoformat(m.group(1))
+    day = day or datetime.date.today()
 
     body, used = [], []
     in_notes = False
@@ -158,16 +192,15 @@ def build(slug, bundle=None):
     def figure(img, caption=None):
         alt, path = img
         name, w, h = picture(path)
-        shape = ' wide' if w / h >= 1.2 else ' tall' if h / w >= 1.6 else ''
         cap, fid = '', ''
         if caption:
             text = inl.render(caption)
             m = re.match(r'((?:Exhibit|Figure) (\d+))\.\s*(.*)', text, re.S)
             if m:
                 fid = f' id="{m.group(1).lower().replace(" ", "-")}"'
-                text = f'<span class="exn">{m.group(1)}</span>{m.group(3)}'
+                text = f'<span class="exn">{m.group(1)}.</span>{m.group(3)}'
             cap = f'<figcaption>{text}</figcaption>'
-        return (f'<figure class="exhibit{shape}"{fid}>{cap}'
+        return (f'<figure class="exhibit"{fid}>{cap}'
                 f'<a href="{attr(name)}" target="_blank" rel="noopener" title="Open full size">'
                 f'<img src="{attr(name)}" alt="{attr(smart_quotes(alt))}" width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>')
 
@@ -232,12 +265,13 @@ def build(slug, bundle=None):
     name = plain(title)
     desc = plain(dek) if dek else ''
     head = [f'<h1>{title}</h1>']
-    if flag: head.append(f'<p class="flag">{flag}</p>')
     if dek: head.append(f'<p class="dek">{dek}</p>')
-    if byline: head.append(f'<p class="byline">{byline}</p>')
+    head.append(f'<p class="date"><time datetime="{day.isoformat()}">{day.day} {MONTHS[day.month - 1]} {day.year}</time></p>')
+    author = plain(byline)[3:].strip() if byline else ''
     page = PAGE.format(
         title=esc(name), desc=attr(desc), url=f'{ORIGIN}/{slug}/', section=attr(SECTION), back=attr(BACK),
         robots='<meta name="robots" content="noindex">\n' if draft else '',
+        author=f'<meta name="author" content="{attr(author)}">\n' if author else '',
         head='\n      '.join(head), body='\n'.join(body))
     out.mkdir(exist_ok=True)
     (out / 'index.html').write_text(page, encoding='utf-8')
@@ -247,7 +281,7 @@ def build(slug, bundle=None):
         print(f'  ! not used by the article any more: {p.relative_to(SITE)}')
     words = len(re.findall(r'\w+', plain(' '.join(body))))
     print(f'{slug}/index.html: "{name}"{" (draft: not indexed by search engines)" if draft else ""}, '
-          f'about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes')
+          f'dated {day.day} {MONTHS[day.month - 1]} {day.year}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes')
 
 
 PAGE = '''<!DOCTYPE html>
@@ -257,7 +291,7 @@ PAGE = '''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title} · Hung Nguyen</title>
 <meta name="description" content="{desc}">
-{robots}<meta name="theme-color" content="#1f1a15">
+{author}{robots}<meta name="theme-color" content="#1f1a15">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{title}">
@@ -295,9 +329,15 @@ PAGE = '''<!DOCTYPE html>
 '''
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (2, 3):
+    args = sys.argv[1:]
+    date = None
+    if '--date' in args:
+        i = args.index('--date')
+        date = args[i + 1] if i + 1 < len(args) else sys.exit(__doc__)
+        del args[i:i + 2]
+    if len(args) not in (1, 2):
         sys.exit(__doc__)
     try:
-        build(*sys.argv[1:])
+        build(*args, date=date)
     except Unsupported as e:
         sys.exit(f'Stopped: {e}')

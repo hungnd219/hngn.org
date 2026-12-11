@@ -26,28 +26,23 @@
 .ptitle .sect { font: italic 500 calc(var(--tw) * .95)/1 var(--font-label); letter-spacing: .14em; text-transform: uppercase; }
 a.back { text-decoration: none; }
 
-/* title (and a draft's notice) as tiles */
-.doc-hero { display: flex; flex-direction: column; align-items: center; gap: calc(var(--tw) * .7); margin: calc(var(--tw) * 1.5) 0 calc(var(--tw) * 1.3); }
-.doc-hero:empty { display: none; }
-.doc-title, .doc-flag { display: flex; flex-direction: column; align-items: center; }
-.doc-title { gap: calc(var(--tw) * .25); }
-.doc-flag { gap: calc(var(--tw) * .12); }
+/* tiles: the title at one and a half times the board's tile, the date and chapter numbers at the board's own */
+.doc-title, .doc-date { display: flex; flex-direction: column; align-items: center; }
+.doc-title { gap: calc(var(--tw) * .25); margin: calc(var(--tw) * 1.5) 0 calc(var(--tw) * 1.4); }
+.doc-date { gap: calc(var(--tw) * .12); margin-top: calc(var(--tw) * 1.3); }
 .tl { display: flex; margin-right: calc(var(--tw) * -.14); } /* the last tile's gap would push a centred line off centre */
 .doc-title .tl { margin-right: calc(var(--tw) * -.21); }
 .doc-title .tile { --s: calc(var(--tw) * 1.5); }
 .doc-title .tile::after { height: calc(var(--s) * .04); top: calc(50% - var(--s) * .02); }
-.doc-flag .tile { color: var(--amber); }
 
 .doc-foot { display: flex; justify-content: center; gap: calc(var(--tw) * .6); margin-top: calc(var(--tw) * 2); }
 .doc-foot .back { margin: 0; font-size: max(11px, calc(var(--tw) * .5)); padding: .5em 1em; }
 
 /* ---------- article head ---------- */
-.essay-head { text-align: center; margin: 0 auto 2.6em; max-width: 30em; }
+.essay-head { text-align: center; margin: 0 auto 2.8em; max-width: 34em; }
 .essay-head h1 { margin: 0 0 .5em; font: 600 2em/1.15 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
-.essay-head .flag { margin: 0 0 1.2em; font: 500 .72em/1.3 var(--font-label); letter-spacing: .14em; color: var(--amber); }
-.essay-head .dek { margin: 0; font: italic 400 1.22em/1.42 var(--serif); color: var(--ink); text-wrap: balance; }
-@media (max-width: 639px) { .essay-head .dek { font-size: 1.12em; } }
-.essay-head .byline { margin: 1.5em 0 0; font: 400 .66em/1 var(--font-label); letter-spacing: .16em; text-transform: uppercase; color: var(--amber-dim); }
+.essay-head .dek { margin: 0; font: italic 400 1em/1.5 var(--serif); color: var(--ink); text-wrap: balance; }
+.essay-head .date { margin: 1.4em 0 0; font: 400 .66em/1 var(--font-label); letter-spacing: .16em; text-transform: uppercase; color: var(--amber-dim); }
 
 /* ---------- text ---------- */
 .prose {
@@ -73,8 +68,8 @@ a.back { text-decoration: none; }
 /* chapters: the number on its own line (tiles, where the board is running), then the title */
 .prose h2 { margin: 3.4em 0 1.1em; font: 600 1.62em/1.18 var(--serif); letter-spacing: -.005em; text-transform: none; text-align: center; color: var(--ink); text-wrap: balance; scroll-margin-top: 1rem; }
 .prose h2 .num { display: block; margin-bottom: .75em; font: 500 .5em/1 var(--font-label); letter-spacing: .16em; color: var(--amber); }
-.prose h2 .num-tiles { display: flex; justify-content: center; margin-right: -3px; }
-.prose h2 .num .tile { --s: max(19px, calc(var(--tw) * 1.3)); color: var(--amber); }
+.prose h2 .num-tiles { display: flex; justify-content: center; margin-right: calc(var(--tw) * -.14); }
+.prose h2 .num .tile { color: var(--amber); }
 .prose h3 { margin: 2.2em 0 .6em; font: 600 1.2em/1.25 var(--serif); color: var(--ink); }
 .essay-head + .prose > h2:first-child { margin-top: 0; }
 
@@ -83,7 +78,12 @@ a.back { text-decoration: none; }
 .prose hr::before { content: ""; display: block; width: .5em; height: .5em; margin: 0 auto; background: var(--amber); transform: rotate(45deg) scale(.82); }
 
 /* note numbers in the text, and the notes they lead to */
-.prose a.ref { padding: .35em .3em; margin: -.35em -.3em -.35em -.26em; color: var(--amber); text-decoration: none; font-variant-numeric: normal; scroll-margin-top: 30vh; }
+.prose a.ref {
+  position: relative; top: -.56em;
+  padding: .7em .45em; margin: -.7em -.45em -.7em -.37em; /* a roomy target for a finger, without pushing the text apart */
+  font: 500 .64em/1 var(--serif); font-variant-numeric: lining-nums; letter-spacing: .02em;
+  color: var(--amber); text-decoration: none; scroll-margin-top: 30vh;
+}
 .prose a.ref:hover, .prose a.ref:focus-visible { text-decoration: underline; }
 .prose a.ref:target { background: rgba(240, 176, 60, .28); border-radius: .2em; }
 .notes { margin-top: 3.4em; padding-top: 1px; border-top: 1px solid var(--rule); font-size: .82em; line-height: 1.5; color: var(--ink-dim); }
@@ -96,20 +96,13 @@ a.back { text-decoration: none; }
 .notes .up { margin-left: .35em; font: 400 .9em/1 var(--font-label); color: var(--amber); text-decoration: none; }
 
 /* ---------- exhibits ---------- */
-/* caption above, then the picture as a white card (most are drawn on white); it opens full size */
+/* caption above, then the picture as a white card (most are drawn on white), as wide as the text; it opens full size */
 .prose figure { margin: 2.2em 0 2.4em; }
 .prose figcaption { margin-bottom: .75em; font: italic 400 .86em/1.45 var(--serif); color: var(--ink-dim); }
 .prose figcaption .exn { margin-right: .5em; font: 500 .78em/1 var(--font-label); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); white-space: nowrap; }
 .prose figure a { display: block; padding: clamp(4px, 1.2%, 9px); background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 .5em 1.6em rgba(0, 0, 0, .55); }
 .prose figure a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .prose figure img { display: block; width: 100%; height: auto; background: #fff; }
-/* on larger screens, wide pictures run the full width of the frame and tall ones stay narrower */
-@media (min-width: 640px) {
-  .board .prose figure.wide { position: relative; left: 50%; width: calc(var(--tw) * var(--slots)); max-width: 60rem; transform: translateX(-50%); }
-  .board .prose figure.wide figcaption { max-width: 34rem; }
-  .prose figure.tall { max-width: 27em; margin-left: auto; margin-right: auto; }
-}
-
 /* ---------- without the board (no JavaScript) ---------- */
 [data-page="article"] .source { max-width: 40rem; padding: 1rem 0 3rem; }
 .source .site { margin: 0 0 2.5rem; text-align: center; font: 500 .8rem/1 var(--font-label); letter-spacing: .2em; text-transform: uppercase; }
@@ -120,7 +113,7 @@ a.back { text-decoration: none; }
 @media print {
   body { background: #fff; color: #000; display: block; padding: 0; }
   .js .board { display: block; border: 0; box-shadow: none; background: none; padding: 0; }
-  .head, .reader .ptitle, .doc-hero, .doc-foot { display: none; }
+  .head, .reader .ptitle, .doc-title, .doc-date, .doc-foot { display: none; }
   .board.doc .reader { width: auto; background: none; box-shadow: none; padding: 0; }
   .essay { --ink: #000; --ink-dim: #333; --rule: #999; }
   .essay-head .sr { position: static !important; width: auto; height: auto; clip-path: none; white-space: normal; }
