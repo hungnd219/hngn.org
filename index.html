@@ -21,7 +21,7 @@
 <main id="board" class="board"></main>
 
 <div id="source" class="source">
-  <h1 data-name="HUNG NGUYEN" data-variants="0,2,3,10|0,5,6,10">Hung Nguyen</h1>
+  <h1 data-name="HUNG NGUYEN" data-native="HƯNG NGUYỄN" data-variants="0,2,3,10|0,5,6,10">Hung Nguyen</h1>
 
   <!-- Columns on both panels: time, code, place, gate, status.
        data-time="*" (or no data-time) means a rotating nonsense time; gates always rotate. -->
@@ -32,7 +32,7 @@
       <li data-time="2014" data-code="HNV" data-place="HANOVER, NH" data-gate="US" data-status="ARRIVED" data-greet="HELLO">2014: Hanover, New Hampshire (Dartmouth College)</li>
       <li data-time="2016" data-code="SXF" data-place="BERLIN" data-gate="DE" data-status="ARRIVED" data-greet="GUTEN TAG">2016: Berlin, Germany</li>
       <li data-time="2018" data-code="SIN" data-place="SINGAPORE" data-gate="SG" data-status="ARRIVED" data-greet="HELLO">2018: Singapore</li>
-      <li data-time="2026" data-code="SGN" data-place="HO CHI MINH" data-gate="VN" data-status="ON TIME" data-greet="XIN CHAO">2026: Ho Chi Minh City, Vietnam (current location)</li>
+      <li data-time="2026" data-code="SGN" data-place="HO CHI MINH CITY" data-gate="VN" data-status="ON TIME" data-greet="XIN CHAO">2026: Ho Chi Minh City, Vietnam (current location)</li>
     </ol>
   </section>
 
@@ -40,6 +40,14 @@
     <h2>Work</h2>
     <ol>
       <li data-code="LNK" data-place="LINKEDIN" data-status="ON TIME" data-hover="OPEN"><a href="https://www.linkedin.com/in/hdn18/" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ol>
+  </section>
+
+  <section id="writing" data-screen="writing" data-title="Writing" data-icon="pen" data-cols="Time|Code|Title|Gate|Status">
+    <h2>Writing</h2>
+    <ol>
+      <!-- a draft: no link yet. Once published, wrap the title in a link to /just-rigid-enough/ and set data-status="ON TIME" data-hover="OPEN" -->
+      <li data-code="JRE" data-place="JUST RIGID ENOUGH" data-status="DELAYED">Just Rigid Enough, an essay (coming soon)</li>
     </ol>
   </section>
 
@@ -70,6 +78,7 @@
     <ol>
       <li data-code="WRK" data-place="WORK" data-status="BOARDING"><a href="/#work">Work</a></li>
       <li data-code="PRJ" data-place="PROJECTS" data-status="BOARDING"><a href="/#projects">Projects</a></li>
+      <li data-code="WRT" data-place="WRITING" data-status="BOARDING"><a href="/#writing">Writing</a></li>
       <li data-code="PHT" data-place="PHOTOGRAPHY" data-status="BOARDING"><a href="/#photography">Photography</a></li>
       <li data-code="CON" data-place="CONTACT" data-status="BOARDING"><a href="/#contact">Contact</a></li>
     </ol>

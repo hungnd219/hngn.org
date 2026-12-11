@@ -144,7 +144,7 @@ body {
 .cols span { flex: none; white-space: nowrap; }
 
 .l-time, .c-time { width: calc(var(--tw) * 5); }   /* 4 tiles + the colon's slot */
-.l-place, .c-place { width: calc(var(--tw) * 15); }
+.l-place, .c-place { width: calc(var(--tw) * 17); }
 .l-code, .c-code { width: calc(var(--tw) * 3); }
 .l-gate, .c-gate { width: calc(var(--tw) * 2); }
 .l-status, .c-status { width: calc(var(--tw) * 10); }

@@ -15,6 +15,9 @@
       decay: [80, 200],      // gap between tiles dropping out
       hold: [2000, 3200],    // time showing HNGN
       restore: [60, 160],    // gap between tiles coming back
+      pause: [1700, 2500],   // full name again, before it turns to its Vietnamese spelling
+      wave: [45, 80],        // gap between tiles as that spelling flips in (and out)
+      native: [1700, 2300],  // time showing the Vietnamese spelling
     },
     rotate: [3000, 8000],    // each row re-rolls its nonsense time / gate in this window
     songMs: 120000,          // music-of-the-day line changes this often
@@ -28,10 +31,10 @@
   const ALPHA = 'ABCDEFGHIJKLMNPQRSTUVWXYZ?'; // no O: it reads as a zero
   // tile counts per column, shared by both panels. Every row sits on a grid of tile-wide
   // slots: the colon takes one slot and each block is followed by one empty slot.
-  const W = { time: 4, code: 3, place: 15, gate: 2, status: 10 };
+  const W = { time: 4, code: 3, place: 17, gate: 2, status: 10 };
   const SLOTS = {
-    full: (W.time + 1) + 1 + W.code + 1 + W.place + 1 + W.gate + 1 + W.status, // 38
-    compact: (W.time + 1) + 1 + W.code + 1 + W.place + 1 + 1,                   // 26, lamp in the last slot
+    full: (W.time + 1) + 1 + W.code + 1 + W.place + 1 + W.gate + 1 + W.status, // 40
+    compact: (W.time + 1) + 1 + W.code + 1 + W.place + 1 + 1,                   // 28, lamp in the last slot
   };
   // music line: full width uses the slots after the time block and before the sound button
   const songTiles = (mode) => SLOTS[mode] - 2; // one gap slot, then the sound button in the last slot
@@ -78,6 +81,7 @@
     bag: '<path fill-rule="evenodd" d="M9 3.5h6a1.2 1.2 0 0 1 1.2 1.2v2.1H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.8a2 2 0 0 1 2-2h3.8V4.7A1.2 1.2 0 0 1 9 3.5zm.9 3.3h4.2V5.4H9.9zM2 12.6h20v1.3H2z"/>',
     box: '<path fill-rule="evenodd" d="M12 2.2 21 6.6v10.8L12 21.8 3 17.4V6.6zm0 2.2L6.1 7.3 12 10.1l5.9-2.8zM4.9 8.8v7.4l6.1 3v-7.5zm14.2 0L13 11.7v7.5l6.1-3z"/>',
     note: '<path d="M8.2 5 20.5 2.2v3.3L10.2 7.8v10H8.2zM18.5 6h2v10.2h-2z"/><ellipse cx="6.6" cy="17.9" rx="3.3" ry="2.5" transform="rotate(-22 6.6 17.9)"/><ellipse cx="16.9" cy="16.3" rx="3.3" ry="2.5" transform="rotate(-22 16.9 16.3)"/>',
+    pen: '<g transform="rotate(45 12 12)"><path d="M10.1 .8h3.8a1.1 1.1 0 0 1 1.1 1.1v2.3H9V1.9A1.1 1.1 0 0 1 10.1 .8zM9 5.8h6v11.4l-3 6-3-6z"/></g>',
     mail: '<path fill-rule="evenodd" d="M3.2 5h17.6A1.2 1.2 0 0 1 22 6.2v11.6a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 17.8V6.2A1.2 1.2 0 0 1 3.2 5zm1.4 2L12 12.6 19.4 7z"/>',
     arr: `<g transform="rotate(28 12 12) translate(0 -1)">${PLANE}</g><rect x="2" y="21" width="20" height="1.6" rx=".8"/>`,
     dep: `<g transform="rotate(-28 12 12) translate(0 -1)">${PLANE}</g><rect x="2" y="21" width="20" height="1.6" rx=".8"/>`,
@@ -294,8 +298,19 @@
   const NAME = (nameEl ? nameEl.dataset.name : 'HUNG NGUYEN').toUpperCase();
   const VARIANTS = (nameEl && nameEl.dataset.variants ? nameEl.dataset.variants : '')
     .split('|').map((v) => v.split(',').map(Number)).filter((v) => v.length > 1);
+  // the name with its Vietnamese marks (same letters, so only the marked tiles change)
+  const NATIVE = (() => {
+    const n = [...(nameEl && nameEl.dataset.native ? nameEl.dataset.native : '').normalize('NFC').toUpperCase()];
+    return n.length === NAME.length ? n : null;
+  })();
   const TITLE = document.title;
   const IS404 = document.body.dataset.page === '404';
+  // an article page: its text is shown inside the board's frame (see "articles" below)
+  const DOC = document.body.dataset.page === 'article' ? src.querySelector('article') : null;
+  // An article page has no panels of its own, but its frame should be the size of the home page's.
+  // So it builds a blank copy of the home board, which is only ever measured: keep these row counts
+  // the same as index.html (arrivals, departures).
+  const HOME_ROWS = { top: 5, bottom: 5 };
 
   function parseItems(ol) {
     const rows = [];
@@ -358,7 +373,12 @@
     return (cut > n * 0.5 ? s.slice(0, cut) : s.slice(0, n)).replace(/[\s&,+\/-]+$/, '').trim();
   }
 
-  const leftCount = Math.max(1, ...Object.values(screens).map((s) => s.rows.length));
+  if (DOC) {
+    screens.home = { id: 'home', title: 'Arrivals', icon: 'arr', cols: ['Time', 'Code', 'From', 'Gate', 'Status'], rows: [] };
+    nav.cols = ['Time', 'Code', 'Destination', 'Gate', 'Status'];
+    nav.rows = Array.from({ length: HOME_ROWS.bottom }, () => ({ ...EMPTY }));
+  }
+  const leftCount = DOC ? HOME_ROWS.top : Math.max(1, ...Object.values(screens).map((s) => s.rows.length));
 
   // ---------- model ----------
   const newRow = (data) => ({
@@ -414,7 +434,7 @@
     apply(parseHash(location.hash));
   }
   function setTitle() {
-    if (state.gal) return; // the gallery sets its own title
+    if (state.gal || DOC) return; // the gallery sets its own title; an article keeps its own
     const s = screens[state.screen];
     if (state.screen === 'home' || !s) document.title = state.short && !IS404 ? state.short : TITLE;
     else document.title = `${s.title} · ${TITLE}`;
@@ -424,8 +444,8 @@
   const TONES = {
     BOARDING: 'green', ARRIVED: 'green',
     'GO TO GATE': 'amber', SCHEDULED: 'amber', OPEN: 'amber', COPY: 'amber', 'COPY EMAIL': 'amber', PLAY: 'amber',
-    'XIN CHAO': 'amber', HELLO: 'amber', 'GUTEN TAG': 'amber',
-    DELAYED: 'rust', TBA: 'rust', CANCELLED: 'rust', DEPARTED: 'rust', COPIED: 'rust',
+    'XIN CHAO': 'amber', HELLO: 'amber', 'GUTEN TAG': 'amber', DELAYED: 'amber',
+    TBA: 'rust', CANCELLED: 'rust', DEPARTED: 'rust', COPIED: 'rust',
   };
   const isLive = (item) => !!(item && (item.href || item.copy || item.greet));
   function statusText(r, side) {
@@ -657,12 +677,12 @@
     F.name.mount(nameA);
     lightCore();
     nameA.addEventListener('click', (e) => {
-      if (IS404) return;
+      if (IS404 || DOC) return;
       e.preventDefault();
       if (state.screen !== 'home' || state.gal) go('home');
       else state.forceHNGN = true;
     });
-    root.append(h('header', 'head', null, [h('h1', 'h1', null, nameA)]));
+    root.append(h('header', 'head', null, [h(DOC ? 'p' : 'h1', 'h1', null, nameA)])); // an article's title is its h1
 
     // arrivals (or the screen chosen in departures) on top, departures below
     const tp = panel('top', s.title, s.icon, top);
@@ -692,11 +712,12 @@
     state.songLink.addEventListener('blur', () => songHover(false));
     tk.append(tkTitle, h('div', 'tk-lbl', { 'aria-hidden': 'true' }, 'On today’s playlist...'), h('div', 'tk-body', null, [link, snd]));
     state.linkWrap = link;
-    if (!SONGS.length) tk.hidden = true;
+    if (!SONGS.length && !DOC) tk.hidden = true;
     root.append(tk);
     state.lines = [...lines.children];
     songLabel();
     buildGallery();
+    if (DOC) buildReader();
   }
 
   function songLines(n) {
@@ -719,9 +740,11 @@
     if (on) F.song.forEach((f, i) => f && f.pulse(14, i * 60));
   }
   function fitTicker() {
-    if (!state.lines || !SONGS.length) return;
-    state.lines.forEach((l) => { l.textContent = ''; });
+    if (!state.lines || (!SONGS.length && !DOC)) return;
     const n = songTiles(state.mode);
+    // lines already in place stay: rebuilding them would cut short a song that is still flipping in
+    if (F.song[0] && F.song[0].w === n && F.song[0].cell === state.lines[0]) return;
+    state.lines.forEach((l) => { l.textContent = ''; });
     const text = songLines(n);
     state.lines.forEach((l, i) => {
       const f = new Field(n);
@@ -730,12 +753,12 @@
       F.song[i] = f;
     });
   }
-  function playSong(song, { delay = 0, cap = CFG.cap } = {}) {
+  function playSong(song, { delay = 0, cap = CFG.cap, gap = 250 } = {}) {
     state.song = song; state.songShown = true;
     songLabel();
     if (!F.song[0]) return;
     const text = songLines(F.song[0].w);
-    F.song.forEach((f, i) => f.write(text[i], { stagger: 30, delay: delay + i * 250, cap }));
+    F.song.forEach((f, i) => f.write(text[i], { stagger: 30, delay: delay + i * gap, cap }));
   }
 
   // ---------- layout ----------
@@ -762,9 +785,9 @@
     state.mode = mode;
     setVars();
     if (changed) build();
-    const inGallery = root.classList.contains('gal');
-    const scrollY = window.scrollY; // hiding a long gallery to measure would otherwise jump the page
-    root.classList.remove('gal'); // measure the board itself, not the gallery
+    const view = ['gal', 'doc'].find((c) => root.classList.contains(c));
+    const scrollY = window.scrollY; // hiding a long gallery or article to measure would otherwise jump the page
+    root.classList.remove('gal', 'doc'); // measure the board itself, not the gallery or article
     fitTicker(); // fixed tile count, so the board can be measured with it in place
     // refine from the real size (everything scales with --tw); on larger screens also fit the height
     const w = Math.max(root.offsetWidth, root.scrollWidth);
@@ -772,7 +795,7 @@
     if (mode === 'full') exact = Math.min(exact, Math.max(16, tw * (innerHeight - 2 * gutter) / root.offsetHeight));
     const next = Math.max(10, snap(Math.min(exact, 30)));
     if (next !== tw) { tw = next; setVars(); }
-    if (inGallery) { root.classList.add('gal'); sizeStage(); window.scrollTo(0, scrollY); }
+    if (view) { root.classList.add(view); sizeStage(); window.scrollTo(0, scrollY); }
   }
 
   // ---------- screens ----------
@@ -1045,8 +1068,84 @@
     } catch (e) { return null; }
   }
 
+  // ---------- articles ----------
+  // An article page (<body data-page="article">) keeps the frame and the name header. In place of the
+  // panels it shows the page's <article>: the title as a row of tiles, and the text as it is in the HTML.
+  const R = { fields: [] };
+
+  // words wrapped into lines of at most `max` tiles
+  function tileLines(text, max) {
+    const lines = [];
+    let line = '';
+    text.split(' ').forEach((word) => {
+      while (word.length > max) { if (line) { lines.push(line); line = ''; } lines.push(word.slice(0, max)); word = word.slice(max); }
+      if (!word) return;
+      if (line && line.length + 1 + word.length > max) { lines.push(line); line = word; }
+      else line = line ? line + ' ' + word : word;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  // a block of tile lines for `text`; null if the tiles can't spell it
+  function tileBlock(cls, text, max) {
+    text = tileText(text);
+    if (!text || !fitsDrum(text)) return null;
+    const box = h('div', cls, { 'aria-hidden': 'true' });
+    tileLines(text, max).forEach((line) => {
+      const el = h('div', 'tl');
+      const f = new Field(line.length);
+      if (state.booted) f.chars = f.fmt(line);
+      f.mount(el);
+      R.fields.push([f, line]);
+      box.append(el);
+    });
+    return box;
+  }
+
+  function buildReader() {
+    const big = 1.5; // title tiles are this many board tiles wide (see .doc-title in reader.css)
+    const sec = h('section', 'reader');
+    const back = () => h('a', 'back', { href: DOC.dataset.back || '/' }, '← Back');
+    const bar = h('div', 'ptitle', null, [svg(ICONS[DOC.dataset.icon] || ''), h('span', 'sect', null, DOC.dataset.section || ''), back()]);
+    const hero = h('div', 'doc-hero');
+    R.fields = [];
+    // the title, and a draft's notice under it, as tiles (the text itself stays for screen readers)
+    [['h1', 'doc-title', Math.floor(SLOTS[state.mode] / big)], ['.flag', 'doc-flag', SLOTS[state.mode]]].forEach(([sel, cls, max]) => {
+      const el = DOC.querySelector(sel);
+      const box = el && tileBlock(cls, el.textContent, max);
+      if (el) el.classList.toggle('sr', !!box);
+      if (box) hero.append(box);
+    });
+    // chapter numbers are small tiles too; each flips in when it is scrolled to
+    const seen = 'IntersectionObserver' in window && !reduced()
+      ? new IntersectionObserver((entries) => entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          seen.unobserve(en.target);
+          const f = en.target.hngnField;
+          if (f) f.write(en.target.dataset.n, { stagger: 90, delay: 150 });
+        }), { rootMargin: '0px 0px -12% 0px' })
+      : null;
+    DOC.querySelectorAll('h2 .num').forEach((el) => {
+      const n = el.dataset.n || (el.dataset.n = tileText(el.textContent).replace(/\.$/, ''));
+      if (!n || !fitsDrum(n)) return;
+      const f = new Field(n.length);
+      if (!seen) f.chars = f.fmt(n);
+      const tiles = h('span', 'num-tiles', { 'aria-hidden': 'true' });
+      f.mount(tiles);
+      el.textContent = '';
+      el.append(tiles, h('span', 'sr', null, n + '.'));
+      el.hngnField = f;
+      if (seen) seen.observe(el);
+    });
+    const top = h('button', 'back', { type: 'button' }, '↑ Top');
+    top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }));
+    sec.append(bar, hero, DOC, h('div', 'doc-foot', null, [back(), top]));
+    root.append(sec);
+    root.classList.add('doc');
+  }
+
   // ---------- loops ----------
-  // the four HNGN tiles turn yellow while they hold the short name
+  // name tiles turn yellow while they hold the short name (HNGN) or the Vietnamese spelling
   function lightCore() {
     F.name.tiles.forEach((t, i) => t.el.classList.toggle('lit', !!state.core && state.core.includes(i)));
   }
@@ -1056,6 +1155,28 @@
     const live = [...NAME].map((c, i) => (c === ' ' ? -1 : i)).filter((i) => i >= 0);
     const variants = VARIANTS.length ? VARIANTS : [live];
     const C = CFG.name;
+    // the marked letters come in a font file of their own: fetch it before they are first shown
+    let nativeReady = false;
+    if (NATIVE) {
+      const ready = () => { nativeReady = true; };
+      const marked = NATIVE.filter((c, i) => c !== NAME[i]).join('');
+      if (document.fonts && document.fonts.load) document.fonts.load('500 1em "Geist Mono"', marked).then(ready, ready);
+      else ready();
+    }
+    // a wave of flaps, left to right: every tile turns over once, the marked letters change, and
+    // the yellow comes (or goes) with it
+    const wave = async (to, lit) => {
+      for (let k = 0; k < live.length; k++) {
+        const i = live[k];
+        state.core = lit ? live.slice(0, k + 1) : live.slice(k + 1);
+        lightCore();
+        if (N.chars[i] !== to[i]) N.setAt(i, to[i], { direct: true });
+        else if (N.tiles[i]) N.tiles[i].pulse();
+        await sleep(rand(C.wave));
+      }
+      if (!lit) state.core = null;
+    };
+    // the loop: full name → HNGN → full name → Vietnamese spelling → full name → HNGN → …
     for (;;) {
       if (reduced()) { await sleep(2000); continue; }
       const end = Date.now() + rand(C.full);
@@ -1082,7 +1203,13 @@
       for (const i of shuffle(drop)) { N.setAt(i, NAME[i], { cap: 6 }); await sleep(rand(C.restore)); }
       state.short = null;
       setTitle();
-      await sleep(800);
+      if (!NATIVE || !nativeReady) { await sleep(800); continue; }
+      await sleep(rand(C.pause));
+      if (reduced() || state.forceHNGN) continue;
+      await wave(NATIVE, true);
+      await sleep(rand(C.native));
+      await wave([...NAME], false);
+      await sleep(400);
     }
   }
 
@@ -1112,26 +1239,34 @@
 
   // ---------- boot ----------
   function boot() {
-    const start = parseHash(location.hash);
+    const start = DOC ? { screen: 'home' } : parseHash(location.hash);
     state.screen = start.screen || 'photography';
     state.song = SONGS.length ? pick(SONGS) : null;
     state.songShown = false;
     layout();
 
     F.name.write(NAME, { stagger: 70, delay: 150, cap: CFG.bootCap });
-    if (start.gid) {
+    if (DOC) {
+      // the title flips in under the name, one line after another
+      R.fields.forEach(([f, line], i) => f.write(line, { stagger: 45, delay: 700 + i * 350, cap: CFG.bootCap }));
+      // a link to a note (#n12) or a chapter: the text has only now been put in place
+      const at = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (at) requestAnimationFrame(() => at.scrollIntoView());
+    } else if (start.gid) {
       state.songShown = true; // so the board is complete when the gallery closes
       setTopHead(screens[state.screen] || screens.home, false);
       openGallery(start.gid, start.n);
     } else {
       show(state.screen, { boot: true });
       bottom.forEach((r, i) => fillRow(r, 'bottom', { delay: 600 + i * 170, cap: CFG.bootCap }));
-      if (state.song) playSong(state.song, { delay: 2700, cap: CFG.bootCap });
+      // the music lines follow the last row of the panel above, at the same pace
+      if (state.song) playSong(state.song, { delay: 1400 + top.length * 170, cap: CFG.bootCap, gap: 170 });
     }
     state.booted = true;
 
     setTimeout(() => {
       nameLoop();
+      if (DOC) return;
       top.concat(bottom).forEach((r) => rotateLoop(r));
       songLoop();
       shuffleLoop();
@@ -1146,6 +1281,8 @@
       lastW = w;
       cancelAnimationFrame(raf); raf = requestAnimationFrame(layout);
     });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    if (DOC) return; // an article's addresses (#n12) are plain anchors, not screens
     addEventListener('popstate', route);
     addEventListener('hashchange', route);
     addEventListener('keydown', (e) => {
@@ -1157,7 +1294,6 @@
       }
       if (e.key === 'Escape' && state.screen !== 'home') go('home');
     });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   }
 
   boot();
