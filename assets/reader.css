@@ -27,27 +27,27 @@
 a.back { text-decoration: none; }
 
 /* tiles: the title at one and a half times the board's tile, the date and chapter numbers at the board's own */
-.doc-title, .doc-date { display: flex; flex-direction: column; align-items: center; }
-.doc-title { gap: calc(var(--tw) * .25); margin: calc(var(--tw) * 1.5) 0 calc(var(--tw) * 1.4); }
-.doc-date { gap: calc(var(--tw) * .12); margin-top: calc(var(--tw) * 1.3); }
-.tl { display: flex; margin-right: calc(var(--tw) * -.14); } /* the last tile's gap would push a centred line off centre */
-.doc-title .tl { margin-right: calc(var(--tw) * -.21); }
-.doc-title .tile { --s: calc(var(--tw) * 1.5); }
+.doc-title, .doc-date { display: flex; flex-direction: column; align-items: flex-start; }
+.doc-title { gap: calc(var(--tw) * .25); margin: calc(var(--tw) * 1.5) 0 calc(var(--tw) * 1.2); }
+.doc-date { gap: calc(var(--tw) * .12); }
+.tl { display: flex; }
+.doc-title .tile { --s: calc(var(--tw) * 1.5); color: var(--amber); }
 .doc-title .tile::after { height: calc(var(--s) * .04); top: calc(50% - var(--s) * .02); }
 
 .doc-foot { display: flex; justify-content: center; gap: calc(var(--tw) * .6); margin-top: calc(var(--tw) * 2); }
 .doc-foot .back { margin: 0; font-size: max(11px, calc(var(--tw) * .5)); padding: .5em 1em; }
 
 /* ---------- article head ---------- */
-.essay-head { text-align: center; margin: 0 auto 2.8em; max-width: 34em; }
+.essay-head { margin: 0 0 3em; }
 .essay-head h1 { margin: 0 0 .5em; font: 600 2em/1.15 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
 .essay-head .dek { margin: 0; font: italic 400 1em/1.5 var(--serif); color: var(--ink); text-wrap: balance; }
-.essay-head .date { margin: 1.4em 0 0; font: 400 .66em/1 var(--font-label); letter-spacing: .16em; text-transform: uppercase; color: var(--amber-dim); }
+/* the date, and beside it a draft's notice */
+.essay-head .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .9em 1.4em; margin-top: 1.5em; }
+.essay-head .date, .essay-head .flag { margin: 0; font: 400 .66em/1 var(--font-label); letter-spacing: .16em; text-transform: uppercase; color: var(--amber-dim); }
+.essay-head .flag { font-weight: 500; color: var(--rust); }
 
 /* ---------- text ---------- */
-.prose {
-  max-width: 34em;
-  margin: 0 auto;
+.prose { /* as wide as the row above it: from the section's icon to the Back button */
   font: 400 1em/1.62 var(--serif);
   font-optical-sizing: auto;
   font-variant-numeric: oldstyle-nums;

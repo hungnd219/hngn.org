@@ -25,7 +25,7 @@ from the page as last built (so a rebuild keeps it), else today.
 ## Publishing a draft
 
 1. Take the `**DRAFT ...**` line out of the Markdown and rebuild, with `--date` set to the day it goes out.
-   The line is not shown on the page, but while it is there the page tells search engines to stay away.
+   While the line is there, the page shows it beside the date and tells search engines to stay away.
 2. In `index.html`, in the Writing section, wrap the title in `<a href="/just-rigid-enough/">` and set
    `data-status="ON TIME" data-hover="OPEN"`.
 
@@ -33,11 +33,12 @@ from the page as last built (so a rebuild keeps it), else today.
 
 - `# Title` first. Then, in any order: a notice in bold (`**DRAFT ...**`), a standfirst in italics, a
   `By ...` line and a date on its own line (`11 Dec 2026`, `December 11, 2026` or `2026-12-11`). The page
-  shows the title, the standfirst and the date; the byline goes into the page's author tag only.
+  shows the title, the standfirst, the date and a draft's notice; the byline goes into the page's author
+  tag only.
 - `## I. Chapter` headings (the number becomes tiles), `###` sub-headings, paragraphs, lists, `>` quotes,
   and `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`.
 - A picture on its own line: `![description](exhibits/exhibit-01.jpg)`. An italic paragraph directly above
-  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text.
+  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text, which is the full width of the board's rows.
 - A paragraph holding only `◆` is a break inside a chapter.
 - Note numbers are Unicode superscripts in the text (¹ ² ³); they link to the numbered list under `## Notes`.
 - A backslash keeps the next character as it is (`\~`, `\*`).

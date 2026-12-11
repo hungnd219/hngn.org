@@ -144,7 +144,8 @@ def build(slug, bundle=None, date=None):
     title = inl.render(blocks.pop(0)[2:], notes=False)
 
     # what sits between the title and the first chapter: a notice in bold (a draft's), the
-    # standfirst in italics, the byline and a date. The page shows title, standfirst, date.
+    # standfirst in italics, the byline and a date. The page shows title, standfirst, date
+    # and, on a draft, the notice.
     flag = dek = byline = day = None
     while blocks and not blocks[0].startswith('#'):
         b = blocks[0]
@@ -266,7 +267,9 @@ def build(slug, bundle=None, date=None):
     desc = plain(dek) if dek else ''
     head = [f'<h1>{title}</h1>']
     if dek: head.append(f'<p class="dek">{dek}</p>')
-    head.append(f'<p class="date"><time datetime="{day.isoformat()}">{day.day} {MONTHS[day.month - 1]} {day.year}</time></p>')
+    meta = [f'<p class="date"><time datetime="{day.isoformat()}">{day.day} {MONTHS[day.month - 1]} {day.year}</time></p>']
+    if draft: meta.append(f'<p class="flag">{flag}</p>')
+    head.append('<div class="meta">' + ''.join(meta) + '</div>')
     author = plain(byline)[3:].strip() if byline else ''
     page = PAGE.format(
         title=esc(name), desc=attr(desc), url=f'{ORIGIN}/{slug}/', section=attr(SECTION), back=attr(BACK),

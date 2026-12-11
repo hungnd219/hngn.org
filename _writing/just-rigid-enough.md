@@ -222,11 +222,11 @@ The Corel operators who so offend my sensibilities are, in a sense, sixth grader
 
 Where the printers went, the paperwork followed.
 
-Vietnamese officials have the curious habit of writing entries from the font menu into regulations. They were doing it before the banner font came along. A land-registry circular in 1998 specifies VnArialH for the official stamp.⁴⁵ A 2001 regulation on business registration certificates has an annex that requires the certificates' title to be set in `.VnTimeH`.⁴⁶
+Vietnamese officials have the curious habit of writing entries from the font menu into regulations. They were doing it before the banner font came along. A land-registry circular in 1998 specifies `VnArialH` for the official stamp.⁴⁵ A 2001 regulation on business registration certificates has an annex that requires the certificates' title to be set in `.VnTimeH`.⁴⁶
 
 These are not descriptions of a look. They are instructions for a workstation.
 
-The first regulation I could find that names any version of Helvetica Inserat is a decision of the Ministry of Transport dated October 28, 2005, on the registration of railway vehicles. Annex 7 says that the numbers on locomotives and carriages are to follow “the font VNHELVETINSH of the TCVN3-ABC code table.”⁴⁷ It then makes one exception. On standard-gauge locomotives, the letter “r” is to be set in VnHelvetins, without the “H.” The ministry needed a single lowercase letter, and the capitals twin, if you remember, does not have one.
+The first regulation I could find that names any version of Helvetica Inserat is a decision of the Ministry of Transport dated October 28, 2005, on the registration of railway vehicles. Annex 7 says that the numbers on locomotives and carriages are to follow “the font VNHELVETINSH of the TCVN3-ABC code table.”⁴⁷ It then makes one exception. On standard-gauge locomotives, the letter “r” is to be set in `VnHelvetins`, without the “H.” The ministry needed a single lowercase letter, and the capitals twin, if you remember, does not have one.
 
 After that, the name turns up steadily: port-authority name badges⁴⁸, military boat registration numbers⁴⁹, Ministry of Defense flags awarded to high-performing units. That last one described the flag the way a recipe describes a cake: the word TẶNG, “awarded to,” embroidered in “font ‘VnBlackH,’ size 110,” a gold star 160 millimeters across, and below it the citation in “font ‘VnHelvetins,’ size 150.”⁵⁰
 
