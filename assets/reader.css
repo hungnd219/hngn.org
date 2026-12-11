@@ -26,10 +26,8 @@
 .ptitle .sect { font: italic 500 calc(var(--tw) * .95)/1 var(--font-label); letter-spacing: .14em; text-transform: uppercase; }
 a.back { text-decoration: none; }
 
-/* tiles: the title at one and a half times the board's tile, the date and chapter numbers at the board's own */
-.doc-title, .doc-date { display: flex; flex-direction: column; align-items: flex-start; }
-.doc-title { gap: calc(var(--tw) * .25); margin: calc(var(--tw) * 1.5) 0 calc(var(--tw) * 1.2); }
-.doc-date { gap: calc(var(--tw) * .12); }
+/* tiles: the title at one and a half times the board's tile, chapter numbers at the board's own */
+.doc-title { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--tw) * .25); margin: calc(var(--tw) * 1.5) 0 calc(var(--tw) * 1.2); }
 .tl { display: flex; }
 .doc-title .tile { --s: calc(var(--tw) * 1.5); color: var(--amber); }
 .doc-title .tile::after { height: calc(var(--s) * .04); top: calc(50% - var(--s) * .02); }
@@ -41,10 +39,10 @@ a.back { text-decoration: none; }
 .essay-head { margin: 0 0 3em; }
 .essay-head h1 { margin: 0 0 .5em; font: 600 2em/1.15 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
 .essay-head .dek { margin: 0; font: italic 400 1em/1.5 var(--serif); color: var(--ink); text-wrap: balance; }
-/* the date, and beside it a draft's notice */
-.essay-head .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .9em 1.4em; margin-top: 1.5em; }
-.essay-head .date, .essay-head .flag { margin: 0; font: 400 .66em/1 var(--font-label); letter-spacing: .16em; text-transform: uppercase; color: var(--amber-dim); }
-.essay-head .flag { font-weight: 500; color: var(--rust); }
+/* the date, and under it a draft's notice: small capitals in the board's label face */
+.essay-head .meta { margin-top: 1.5em; }
+.essay-head .date, .essay-head .flag { margin: 0; font: 500 .66em/1 var(--font-label); letter-spacing: .16em; text-transform: uppercase; color: var(--glyph); }
+.essay-head .flag { margin-top: 1em; color: var(--rust); }
 
 /* ---------- text ---------- */
 .prose { /* as wide as the row above it: from the section's icon to the Back button */
@@ -113,7 +111,7 @@ a.back { text-decoration: none; }
 @media print {
   body { background: #fff; color: #000; display: block; padding: 0; }
   .js .board { display: block; border: 0; box-shadow: none; background: none; padding: 0; }
-  .head, .reader .ptitle, .doc-title, .doc-date, .doc-foot { display: none; }
+  .head, .reader .ptitle, .doc-title, .doc-foot { display: none; }
   .board.doc .reader { width: auto; background: none; box-shadow: none; padding: 0; }
   .essay { --ink: #000; --ink-dim: #333; --rule: #999; }
   .essay-head .sr { position: static !important; width: auto; height: auto; clip-path: none; white-space: normal; }

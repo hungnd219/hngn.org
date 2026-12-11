@@ -25,7 +25,7 @@ from the page as last built (so a rebuild keeps it), else today.
 ## Publishing a draft
 
 1. Take the `**DRAFT ...**` line out of the Markdown and rebuild, with `--date` set to the day it goes out.
-   While the line is there, the page shows it beside the date and tells search engines to stay away.
+   While the line is there, the page shows it under the date and tells search engines to stay away.
 2. In `index.html`, in the Writing section, wrap the title in `<a href="/just-rigid-enough/">` and set
    `data-status="ON TIME" data-hover="OPEN"`.
 

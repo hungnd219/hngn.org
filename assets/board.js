@@ -1111,14 +1111,12 @@
     const back = () => h('a', 'back', { href: DOC.dataset.back || '/' }, '← Back');
     const bar = h('div', 'ptitle', null, [svg(ICONS[DOC.dataset.icon] || ''), h('span', 'sect', null, DOC.dataset.section || ''), back()]);
     R.fields = [];
-    // the title and the date as tiles, each in place of its text (which stays for screen readers)
-    DOC.querySelectorAll('.doc-title, .doc-date').forEach((el) => el.remove());
-    [['h1', 'doc-title', Math.floor(SLOTS[state.mode] / big)], ['.date', 'doc-date', SLOTS[state.mode]]].forEach(([sel, cls, max]) => {
-      const el = DOC.querySelector(sel);
-      const box = el && tileBlock(cls, el.textContent, max);
-      if (el) el.classList.toggle('sr', !!box);
-      if (box) el.before(box);
-    });
+    // the title as tiles, in place of its text (which stays for screen readers)
+    DOC.querySelectorAll('.doc-title').forEach((el) => el.remove());
+    const h1 = DOC.querySelector('h1');
+    const box = h1 && tileBlock('doc-title', h1.textContent, Math.floor(SLOTS[state.mode] / big));
+    if (h1) h1.classList.toggle('sr', !!box);
+    if (box) h1.before(box);
     // chapter numbers are small tiles too; each flips in when it is scrolled to
     const seen = 'IntersectionObserver' in window && !reduced()
       ? new IntersectionObserver((entries) => entries.forEach((en) => {
