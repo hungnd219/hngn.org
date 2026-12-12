@@ -151,9 +151,10 @@ phone). A tile is 0.86 wide and 1.42 tall in its own size, with a 0.14 gap.
   figures, raised .56em, amber, no underline, with padding that enlarges the tap target without pushing letters
   apart. (Unicode superscripts come from two different ranges, so two-digit numbers set with them sit at
   different heights. The build converts them.)
-- Each reference links to its note (`#n34`) and each note ends with `↑` back to the first place it is cited
-  (`#r34`; later citations of the same note get `#r34-2` and so on). The target of either jump is highlighted
-  and stops 30% down the window.
+- Each reference links to its note (`#n34`) and each note ends with `↑` back to the text. A note cited more
+  than once returns the reader to whichever citation they clicked (`#r34`, `#r34-2` and so on); a reader who
+  scrolled to the notes without clicking goes to the first. The target of either jump is highlighted and
+  stops 30% down the window.
 - The notes sit under a 1px `--rule` line 3.4em below the text: serif at .82em/1.5 in `--ink-dim`, numbered in
   Geist Mono `--amber-dim`, .55em apart. The "Notes" heading is left-aligned.
 - One note may be cited more than once. Numbering comes from the Markdown; the build never renumbers.

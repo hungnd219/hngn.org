@@ -1138,6 +1138,16 @@
       el.hngnField = f;
       if (seen) seen.observe(el);
     });
+    // a note cited more than once: its arrow leads back to whichever citation the reader came from
+    if (!DOC.hngnRefs) {
+      DOC.hngnRefs = true;
+      DOC.addEventListener('click', (e) => {
+        const ref = e.target.closest && e.target.closest('a.ref[id]');
+        const note = ref && document.getElementById(ref.getAttribute('href').slice(1));
+        const up = note && note.querySelector('a.up');
+        if (up) up.setAttribute('href', '#' + ref.id);
+      });
+    }
     const top = h('button', 'back', { type: 'button' }, '↑ Top');
     top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }));
     sec.append(bar, DOC, h('div', 'doc-foot', null, [back(), top]));
