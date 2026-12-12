@@ -22,6 +22,7 @@ files and rebuild every article.
 | `_writing/README.md` | Short operating notes for the same script. |
 | `<slug>/index.html` | The generated page. Never edit; rebuild. |
 | `<slug>/exhibits/*.webp` | The pictures, converted by the build. |
+| `<slug>/card.jpg` | The link-preview picture, if one was asked for with `--card`. |
 | `assets/reader.css` | All article typography. Loaded after `assets/board.css`. |
 | `assets/board.js` | The board. In article mode (`<body data-page="article">`) it builds the frame, the title tiles and the chapter-number tiles around the page's own HTML. |
 | `index.html`, `404.html` | The home board. The Writing section and the `WRT` departures row are here. |
@@ -46,6 +47,12 @@ files and rebuild every article.
    writes `<slug>/index.html`. Leave the folder out to rebuild from the Markdown already in the repo. Read the
    summary line it prints (words, pictures, notes, draft or not) and any `!` warnings: a note never pointed
    to, a reference with no note, a picture no longer used.
+   To give the link a preview picture in messaging apps and on social sites, add `--card N` (an exhibit
+   number). The build writes `<slug>/card.jpg`: 1200×630, the whole exhibit scaled to fit on the frame colour
+   `#1f1a15` with an 8px white mat and 30px margins, JPEG quality 86. The page gets `og:image` (an absolute
+   `https://hngn.org/…` address), its width, height and alt text, and `twitter:card`. Later rebuilds keep the
+   choice; `--card 0` removes it. Pick a landscape exhibit that reads at thumbnail size, and look at the card
+   before committing it. Apps cache previews for days, so a link already sent may keep its old picture.
 4. **Check it in a browser** at desktop (1440 wide) and phone (390 wide) sizes. Serve the repo root
    (`python3 -m http.server`) and open `/<slug>/`. See "What to check".
 5. **Show the author before anything goes to `main`.** `main` is the live site. Work on a branch and share a

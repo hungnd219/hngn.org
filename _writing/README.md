@@ -22,6 +22,15 @@ has them too.
 The page's date comes from a date line in the Markdown if there is one, else from `--date 2026-12-11`, else
 from the page as last built (so a rebuild keeps it), else today.
 
+## The picture shown with a link
+
+    python3 _writing/build.py just-rigid-enough --card 2
+
+makes Exhibit 2 the picture that messaging apps and social sites show beside a link to the page. It is written
+to `<slug>/card.jpg` (1200 x 630, the whole exhibit on the board's dark ground) and named in the page's
+`og:image` tag. A rebuild keeps the choice; `--card 0` drops it. Apps keep their own copy of a preview for
+days, so a changed card may not show at once in a chat where the link was already sent.
+
 ## Publishing a draft
 
 1. Take the `**DRAFT ...**` line out of the Markdown and rebuild, with `--date` set to the day it goes out.

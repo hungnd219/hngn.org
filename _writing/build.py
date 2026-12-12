@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds an article page for hngn.org from a Markdown file.
 
-    python3 _writing/build.py <slug> [bundle-folder] [--date YYYY-MM-DD]
+    python3 _writing/build.py <slug> [bundle-folder] [--date YYYY-MM-DD] [--card N]
 
 Reads  _writing/<slug>.md
 Writes <slug>/index.html   (the page, shown inside the board's frame by assets/board.js)
@@ -11,6 +11,9 @@ first copied to _writing/<slug>.md and each picture is converted to WebP beside 
 
 The date under the standfirst is, in this order: a date line in the Markdown, --date, the date the
 page already shows, today.
+
+--card N makes exhibit N the picture that messaging apps and social sites show beside a link to the
+page (<slug>/card.jpg). A rebuild keeps the choice; --card 0 drops it.
 
 Needs Python 3.9+ and Pillow (pip install pillow). See _writing/README.md for what the Markdown may hold.
 """
@@ -29,6 +32,8 @@ ORIGIN = 'https://hngn.org'
 SECTION = 'Writing'          # the screen on the home board that lists articles
 BACK = '../#writing'
 WEBP_QUALITY = 82
+CARD = (1200, 630)          # the link-preview picture: the size and shape most apps show without cropping
+CARD_GROUND = '#1f1a15'     # the board's frame colour
 SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 
 esc = lambda s: html.escape(s, quote=False)
@@ -131,7 +136,7 @@ def date_of(text):
     return datetime.date(int(y), MONTHS.index(mon[:3].title()) + 1, int(d))
 
 
-def build(slug, bundle=None, date=None):
+def build(slug, bundle=None, date=None, card=None):
     src = HERE / f'{slug}.md'
     out = SITE / slug
     if bundle:
@@ -171,6 +176,7 @@ def build(slug, bundle=None, date=None):
     body, used = [], []
     in_notes = False
     pictures = {}   # source path -> (output name, width, height)
+    exhibits = {}   # exhibit number -> (output name, description)
 
     def picture(path):
         if path not in pictures:
@@ -199,6 +205,7 @@ def build(slug, bundle=None, date=None):
             m = re.match(r'((?:Exhibit|Figure) (\d+))\.\s*(.*)', text, re.S)
             if m:
                 fid = f' id="{m.group(1).lower().replace(" ", "-")}"'
+                exhibits[int(m.group(2))] = (name, alt)
                 text = f'<span class="exn">{m.group(1)}.</span>{m.group(3)}'
             cap = f'<figcaption>{text}</figcaption>'
         return (f'<figure class="exhibit"{fid}>{cap}'
@@ -271,10 +278,38 @@ def build(slug, bundle=None, date=None):
     if draft: meta.append(f'<p class="flag">{flag}</p>')
     head.append('<div class="meta">' + ''.join(meta) + '</div>')
     author = plain(byline)[3:].strip() if byline else ''
+
+    # the link-preview picture: one exhibit, whole, on the board's dark ground with the page's white mat
+    old = (out / 'index.html').read_text(encoding='utf-8') if (out / 'index.html').exists() else ''
+    if card is None:
+        m = re.search(r'data-card="(\d+)"', old)
+        card = int(m.group(1)) if m else 0
+    share = ''
+    if card:
+        if card not in exhibits:
+            raise Unsupported(f'--card {card}: there is no Exhibit {card}.')
+        cname, calt = exhibits[card]
+        W, H = CARD
+        pad, mat = 30, 8
+        with Image.open(out / cname) as im:
+            im = im.convert('RGB')
+            scale = min((W - 2 * pad - 2 * mat) / im.width, (H - 2 * pad - 2 * mat) / im.height)
+            im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+        ground = Image.new('RGB', CARD, CARD_GROUND)
+        ground.paste('white', ((W - im.width) // 2 - mat, (H - im.height) // 2 - mat, (W + im.width) // 2 + mat, (H + im.height) // 2 + mat))
+        ground.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
+        ground.save(out / 'card.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
+        share = (f'<meta property="og:image" content="{ORIGIN}/{slug}/card.jpg">\n'
+                 f'<meta property="og:image:width" content="{W}">\n<meta property="og:image:height" content="{H}">\n'
+                 f'<meta property="og:image:alt" content="{attr(smart_quotes(calt))}">\n'
+                 '<meta name="twitter:card" content="summary_large_image">\n')
+    elif (out / 'card.jpg').exists():
+        (out / 'card.jpg').unlink()
     page = PAGE.format(
         title=esc(name), desc=attr(desc), url=f'{ORIGIN}/{slug}/', section=attr(SECTION), back=attr(BACK),
         robots='<meta name="robots" content="noindex">\n' if draft else '',
         author=f'<meta name="author" content="{attr(author)}">\n' if author else '',
+        share=share, card=f' data-card="{card}"' if card else '',
         head='\n      '.join(head), body='\n'.join(body))
     out.mkdir(exist_ok=True)
     (out / 'index.html').write_text(page, encoding='utf-8')
@@ -284,7 +319,8 @@ def build(slug, bundle=None, date=None):
         print(f'  ! not used by the article any more: {p.relative_to(SITE)}')
     words = len(re.findall(r'\w+', plain(' '.join(body))))
     print(f'{slug}/index.html: "{name}"{" (draft: not indexed by search engines)" if draft else ""}, '
-          f'dated {day.day} {MONTHS[day.month - 1]} {day.year}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes')
+          f'dated {day.day} {MONTHS[day.month - 1]} {day.year}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes'
+          + (f', link preview: exhibit {card}' if card else ''))
 
 
 PAGE = '''<!DOCTYPE html>
@@ -300,7 +336,8 @@ PAGE = '''<!DOCTYPE html>
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='1' width='24' height='30' rx='3' fill='%232f2b26'/%3E%3Crect x='4' y='15.5' width='24' height='1.2' fill='%23000'/%3E%3Ctext x='16' y='24.5' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='23' text-anchor='middle' fill='%23f0b03c'%3EH%3C/text%3E%3C/svg%3E">
+<meta property="og:site_name" content="Hung Nguyen">
+{share}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='1' width='24' height='30' rx='3' fill='%232f2b26'/%3E%3Crect x='4' y='15.5' width='24' height='1.2' fill='%23000'/%3E%3Ctext x='16' y='24.5' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='23' text-anchor='middle' fill='%23f0b03c'%3EH%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:ital,wght@0,300;0,400;0,500;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
@@ -317,7 +354,7 @@ PAGE = '''<!DOCTYPE html>
 <div id="source" class="source">
   <p class="site" data-name="HUNG NGUYEN" data-native="HƯNG NGUYỄN" data-variants="0,2,3,10|0,5,6,10"><a href="../">Hung Nguyen</a></p>
 
-  <article class="essay" data-section="{section}" data-icon="pen" data-back="{back}">
+  <article class="essay" data-section="{section}" data-icon="pen" data-back="{back}"{card}>
     <header class="essay-head">
       {head}
     </header>
@@ -338,9 +375,14 @@ if __name__ == '__main__':
         i = args.index('--date')
         date = args[i + 1] if i + 1 < len(args) else sys.exit(__doc__)
         del args[i:i + 2]
+    card = None
+    if '--card' in args:
+        i = args.index('--card')
+        card = int(args[i + 1]) if i + 1 < len(args) and args[i + 1].isdigit() else sys.exit(__doc__)
+        del args[i:i + 2]
     if len(args) not in (1, 2):
         sys.exit(__doc__)
     try:
-        build(*args, date=date)
+        build(*args, date=date, card=card)
     except Unsupported as e:
         sys.exit(f'Stopped: {e}')
