@@ -63,6 +63,22 @@ a.back { text-decoration: none; }
 .prose ul, .prose ol { margin: 0 0 1.15em; padding-left: 1.4em; }
 .prose li { margin-bottom: .35em; }
 
+/* a button: a link in bold on a line of its own (a project page's Play) */
+.prose .cta { margin: 1.6em 0 2em; }
+.essay-head + .prose > .cta:first-child { margin-top: -.9em; }
+.prose a.btn {
+  display: inline-flex; align-items: center; gap: .7em;
+  padding: .95em 1.7em .95em 1.45em;
+  font: 500 .8em/1 var(--font-label); letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+  color: #1a1510; background: var(--amber); border-radius: 999px;
+  box-shadow: 0 .25em .9em rgba(240, 176, 60, .18);
+  transition: background-color .15s, transform .15s;
+}
+.prose a.btn::before { content: ""; border-style: solid; border-width: .42em 0 .42em .68em; border-color: transparent transparent transparent currentColor; }
+.prose a.btn:hover, .prose a.btn:focus-visible { color: #1a1510; background: #ffc85e; outline: none; }
+.prose a.btn:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--amber); }
+.prose a.btn:active { transform: translateY(1px); }
+
 /* chapters: the number on its own line (tiles, where the board is running), then the title */
 .prose h2 { margin: 3.4em 0 1.1em; font: 600 1.62em/1.18 var(--serif); letter-spacing: -.005em; text-transform: none; text-align: center; color: var(--ink); text-wrap: balance; scroll-margin-top: 1rem; }
 .prose h2 .num { display: block; margin-bottom: .75em; font: 500 .5em/1 var(--font-label); letter-spacing: .16em; color: var(--amber); }

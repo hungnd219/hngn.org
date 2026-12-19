@@ -1,53 +1,53 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#17121c" />
-    <title>Between Houses</title>
-    <meta name="description" content="An 8-bit adventure about two cats finding a home together. Play it in your browser." />
-    <link rel="icon" type="image/png" href="favicon.png" />
-    <link rel="canonical" href="https://hngn.org/between-houses/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Between Houses" />
-    <meta property="og:description" content="An 8-bit adventure about two cats finding a home together. Play it in your browser." />
-    <meta property="og:url" content="https://hngn.org/between-houses/" />
-    <meta property="og:image" content="https://hngn.org/between-houses/share.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        background: #17121c;
-        overflow: hidden;
-      }
-      #game {
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
-      }
-      .fail {
-        margin: 0;
-        padding: 24px;
-        color: #efe2c8;
-        font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="game"></div>
-    <p class="fail" id="fail" hidden>Between Houses could not start in this browser.</p>
-    <noscript><p class="fail">Between Houses needs JavaScript to run.</p></noscript>
-    <script type="module">
-      try {
-        const { mount } = await import('./src/main.js');
-        mount(document.getElementById('game'));
-      } catch (e) {
-        document.getElementById('fail').hidden = false;
-      }
-    </script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Between Houses · Hung Nguyen</title>
+<meta name="description" content="An 8-bit adventure about two cats finding a home together.">
+<meta name="theme-color" content="#1f1a15">
+<link rel="canonical" href="https://hngn.org/between-houses/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Between Houses">
+<meta property="og:description" content="An 8-bit adventure about two cats finding a home together.">
+<meta property="og:url" content="https://hngn.org/between-houses/">
+<meta property="og:site_name" content="Hung Nguyen">
+<meta property="og:image" content="https://hngn.org/between-houses/play/share.png?v=6f5f3aec">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='1' width='24' height='30' rx='3' fill='%232f2b26'/%3E%3Crect x='4' y='15.5' width='24' height='1.2' fill='%23000'/%3E%3Ctext x='16' y='24.5' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='23' text-anchor='middle' fill='%23f0b03c'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:ital,wght@0,300;0,400;0,500;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
+<link rel="stylesheet" href="../assets/board.css">
+<link rel="stylesheet" href="../assets/reader.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/board.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body data-page="article">
+<!-- Built by _writing/build.py from _writing/*.md: edit the Markdown and rebuild, not this file. -->
+
+<main id="board" class="board"></main>
+
+<div id="source" class="source">
+  <p class="site" data-name="HUNG NGUYEN" data-native="HƯNG NGUYỄN" data-variants="0,2,3,10|0,5,6,10"><a href="../">Hung Nguyen</a></p>
+
+  <article class="essay" data-section="Projects" data-icon="box" data-back="../#projects">
+    <header class="essay-head">
+      <h1>Between Houses</h1>
+      <p class="dek">An 8-bit adventure about two cats finding a home together.</p>
+    </header>
+    <div class="prose">
+<p class="cta"><a class="btn" href="play/">Play</a></p>
+<p>Placeholder text. A short description of the game goes here: what it is, how long it takes, how to play it on a phone or with a keyboard.</p>
+<figure class="exhibit"><figcaption>Placeholder screenshot: the title screen.</figcaption><a href="shots/shot-01.webp?v=ef47e11b" target="_blank" rel="noopener" title="Open full size"><img src="shots/shot-01.webp?v=ef47e11b" alt="The title screen of Between Houses: two cats on a rooftop at sunset" width="1920" height="1248" loading="lazy" decoding="async"></a></figure>
+<p>A second placeholder paragraph, to show how text sits between two screenshots.</p>
+<figure class="exhibit"><figcaption>Placeholder screenshot: the opening scene.</figcaption><a href="shots/shot-02.webp?v=709ae3f2" target="_blank" rel="noopener" title="Open full size"><img src="shots/shot-02.webp?v=709ae3f2" alt="A rainy street at night, a figure standing under a covered walkway" width="1920" height="1248" loading="lazy" decoding="async"></a></figure>
+<p class="cta"><a class="btn" href="play/">Play</a></p>
+    </div>
+  </article>
+</div>
+
+</body>
 </html>

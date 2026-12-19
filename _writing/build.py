@@ -18,6 +18,7 @@ page (<slug>/card.jpg). A rebuild keeps the choice; --card 0 drops it.
 Needs Python 3.9+ and Pillow (pip install pillow). See _writing/README.md for what the Markdown may hold.
 """
 import datetime
+import hashlib
 import html
 import re
 import shutil
@@ -29,8 +30,12 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
 ORIGIN = 'https://hngn.org'
-SECTION = 'Writing'          # the screen on the home board that lists articles
-BACK = '../#writing'
+# the screens on the home board a page can belong to: its icon there, where Back leads, and what kind of
+# page it is to sites that show link previews. The Markdown picks one with "section:" (see README).
+SECTIONS = {
+    'Writing': ('pen', '../#writing', 'article'),
+    'Projects': ('box', '../#projects', 'website'),
+}
 WEBP_QUALITY = 82
 CARD = (1200, 630)          # the link-preview picture: the size and shape most apps show without cropping
 CARD_GROUND = '#1f1a15'     # the board's frame colour
@@ -142,7 +147,22 @@ def build(slug, bundle=None, date=None, card=None):
     if bundle:
         bundle = Path(bundle)
         shutil.copyfile(bundle / f'{slug}.md', src)
-    blocks = [b.strip('\n') for b in re.split(r'\n\s*\n', src.read_text(encoding='utf-8').strip())]
+    text = src.read_text(encoding='utf-8').strip()
+    # settings, if any: a comment at the very top holding "name: value" lines
+    opts = {}
+    m = re.match(r'<!--(.*?)-->\s*', text, re.S)
+    if m:
+        for line in m.group(1).strip().splitlines():
+            k, sep, v = line.partition(':')
+            if not sep or k.strip().lower() not in ('section', 'date', 'card'):
+                raise Unsupported(f'Setting not understood: "{line.strip()}" (known: section, date, card)')
+            opts[k.strip().lower()] = v.strip()
+        text = text[m.end():]
+    section = opts.get('section', 'Writing')
+    if section not in SECTIONS:
+        raise Unsupported(f'section: {section} is not one of {", ".join(SECTIONS)}')
+    icon, back, kind = SECTIONS[section]
+    blocks = [b.strip('\n') for b in re.split(r'\n\s*\n', text)]
     if not blocks or not blocks[0].startswith('# '):
         raise Unsupported('The file must start with "# Title".')
     inl = Inline()
@@ -154,6 +174,8 @@ def build(slug, bundle=None, date=None, card=None):
     flag = dek = byline = day = None
     while blocks and not blocks[0].startswith('#'):
         b = blocks[0]
+        if re.fullmatch(r'\*\*\[[^\]]+\]\([^()\s]+\)\*\*', b):   # a button: the text has begun
+            break
         if flag is None and re.fullmatch(r'\*\*[^*]+\*\*', b):
             flag = inl.render(b[2:-2], notes=False)
         elif dek is None and re.fullmatch(r'\*[^*]+\*', b):
@@ -166,6 +188,7 @@ def build(slug, bundle=None, date=None, card=None):
             break
         blocks.pop(0)
     draft = bool(flag and plain(flag).upper().startswith('DRAFT'))
+    dated = opts.get('date', '').lower() != 'none'
     if day is None and date:
         day = datetime.date.fromisoformat(date)
     if day is None and (out / 'index.html').exists():
@@ -196,6 +219,10 @@ def build(slug, bundle=None, date=None, card=None):
                 pictures[path] = (name.as_posix(), *im.size)
         return pictures[path]
 
+    def stamped(name):
+        # the address with a mark of the file's contents, so a replaced picture is fetched afresh
+        return f'{name}?v={hashlib.sha1((out / name).read_bytes()).hexdigest()[:8]}'
+
     def figure(img, caption=None):
         alt, path = img
         name, w, h = picture(path)
@@ -208,9 +235,10 @@ def build(slug, bundle=None, date=None, card=None):
                 exhibits[int(m.group(2))] = (name, alt)
                 text = f'<span class="exn">{m.group(1)}.</span>{m.group(3)}'
             cap = f'<figcaption>{text}</figcaption>'
+        src_ = attr(stamped(name))
         return (f'<figure class="exhibit"{fid}>{cap}'
-                f'<a href="{attr(name)}" target="_blank" rel="noopener" title="Open full size">'
-                f'<img src="{attr(name)}" alt="{attr(smart_quotes(alt))}" width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>')
+                f'<a href="{src_}" target="_blank" rel="noopener" title="Open full size">'
+                f'<img src="{src_}" alt="{attr(smart_quotes(alt))}" width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>')
 
     image_of = lambda b: (lambda m: (m.group(1), m.group(2)) if m else None)(re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)\)', b))
     i = 0
@@ -240,6 +268,8 @@ def build(slug, bundle=None, date=None, card=None):
             body.append(f'<h{level} id="{hid}">{text}</h{level}>')
         elif b in ('◆', '***', '---', '* * *'):
             body.append('<hr>')
+        elif re.fullmatch(r'\*\*\[[^\]]+\]\([^()\s]+\)\*\*', b):   # a link in bold, alone: a button
+            body.append('<p class="cta">' + inl.render(b[2:-2], notes=False).replace('<a ', '<a class="btn" ', 1) + '</p>')
         elif image_of(b):
             body.append(figure(image_of(b)))
         elif image_of(nxt) and re.fullmatch(r'\*[^*].*\*', b, re.S):
@@ -274,9 +304,9 @@ def build(slug, bundle=None, date=None, card=None):
     desc = plain(dek) if dek else ''
     head = [f'<h1>{title}</h1>']
     if dek: head.append(f'<p class="dek">{dek}</p>')
-    meta = [f'<p class="date"><time datetime="{day.isoformat()}">{day.day} {MONTHS[day.month - 1]} {day.year}</time></p>']
+    meta = [f'<p class="date"><time datetime="{day.isoformat()}">{day.day} {MONTHS[day.month - 1]} {day.year}</time></p>'] if dated else []
     if draft: meta.append(f'<p class="flag">{flag}</p>')
-    head.append('<div class="meta">' + ''.join(meta) + '</div>')
+    if meta: head.append('<div class="meta">' + ''.join(meta) + '</div>')
     author = plain(byline)[3:].strip() if byline else ''
 
     # the link-preview picture: one exhibit, whole, on the board's dark ground with the page's white mat
@@ -285,7 +315,14 @@ def build(slug, bundle=None, date=None, card=None):
         m = re.search(r'data-card="(\d+)"', old)
         card = int(m.group(1)) if m else 0
     share = ''
-    if card:
+    if opts.get('card'):   # a picture already in the page's folder, named in the Markdown's settings
+        card = 0
+        with Image.open(out / opts['card']) as im:
+            W, H = im.size
+        share = (f'<meta property="og:image" content="{ORIGIN}/{slug}/{attr(stamped(opts["card"]))}">\n'
+                 f'<meta property="og:image:width" content="{W}">\n<meta property="og:image:height" content="{H}">\n'
+                 '<meta name="twitter:card" content="summary_large_image">\n')
+    elif card:
         if card not in exhibits:
             raise Unsupported(f'--card {card}: there is no Exhibit {card}.')
         cname, calt = exhibits[card]
@@ -299,14 +336,14 @@ def build(slug, bundle=None, date=None, card=None):
         ground.paste('white', ((W - im.width) // 2 - mat, (H - im.height) // 2 - mat, (W + im.width) // 2 + mat, (H + im.height) // 2 + mat))
         ground.paste(im, ((W - im.width) // 2, (H - im.height) // 2))
         ground.save(out / 'card.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
-        share = (f'<meta property="og:image" content="{ORIGIN}/{slug}/card.jpg">\n'
+        share = (f'<meta property="og:image" content="{ORIGIN}/{slug}/{stamped("card.jpg")}">\n'
                  f'<meta property="og:image:width" content="{W}">\n<meta property="og:image:height" content="{H}">\n'
                  f'<meta property="og:image:alt" content="{attr(smart_quotes(calt))}">\n'
                  '<meta name="twitter:card" content="summary_large_image">\n')
     elif (out / 'card.jpg').exists():
         (out / 'card.jpg').unlink()
     page = PAGE.format(
-        title=esc(name), desc=attr(desc), url=f'{ORIGIN}/{slug}/', section=attr(SECTION), back=attr(BACK),
+        title=esc(name), desc=attr(desc), url=f'{ORIGIN}/{slug}/', section=attr(section), back=attr(back), icon=icon, kind=kind,
         robots='<meta name="robots" content="noindex">\n' if draft else '',
         author=f'<meta name="author" content="{attr(author)}">\n' if author else '',
         share=share, card=f' data-card="{card}"' if card else '',
@@ -314,12 +351,14 @@ def build(slug, bundle=None, date=None, card=None):
     out.mkdir(exist_ok=True)
     (out / 'index.html').write_text(page, encoding='utf-8')
 
-    stale = [p for p in out.rglob('*.webp') if p.relative_to(out).as_posix() not in {v[0] for v in pictures.values()}]
+    names = {v[0] for v in pictures.values()}
+    folders = {(out / n).parent for n in names}   # only where this page keeps pictures: a page may have other things under it
+    stale = [p for d in folders for p in d.glob('*.webp') if p.relative_to(out).as_posix() not in names]
     for p in stale:
         print(f'  ! not used by the article any more: {p.relative_to(SITE)}')
     words = len(re.findall(r'\w+', plain(' '.join(body))))
     print(f'{slug}/index.html: "{name}"{" (draft: not indexed by search engines)" if draft else ""}, '
-          f'dated {day.day} {MONTHS[day.month - 1]} {day.year}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes'
+          f'{f"dated {day.day} {MONTHS[day.month - 1]} {day.year}" if dated else "undated"}, in {section}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes'
           + (f', link preview: exhibit {card}' if card else ''))
 
 
@@ -332,7 +371,7 @@ PAGE = '''<!DOCTYPE html>
 <meta name="description" content="{desc}">
 {author}{robots}<meta name="theme-color" content="#1f1a15">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="article">
+<meta property="og:type" content="{kind}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -354,7 +393,7 @@ PAGE = '''<!DOCTYPE html>
 <div id="source" class="source">
   <p class="site" data-name="HUNG NGUYEN" data-native="HƯNG NGUYỄN" data-variants="0,2,3,10|0,5,6,10"><a href="../">Hung Nguyen</a></p>
 
-  <article class="essay" data-section="{section}" data-icon="pen" data-back="{back}"{card}>
+  <article class="essay" data-section="{section}" data-icon="{icon}" data-back="{back}"{card}>
     <header class="essay-head">
       {head}
     </header>

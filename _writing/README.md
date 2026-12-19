@@ -22,6 +22,27 @@ has them too.
 The page's date comes from a date line in the Markdown if there is one, else from `--date 2026-12-11`, else
 from the page as last built (so a rebuild keeps it), else today.
 
+## Pages that are not articles
+
+A page for a project is built the same way and looks the same. Its Markdown starts with a comment that says
+where it belongs:
+
+    <!--
+    section: Projects
+    date: none
+    card: play/share.png
+    -->
+    # Between Houses
+
+- `section`: `Writing` (the default) or `Projects`. It sets the icon and label above the title and where Back
+  leads.
+- `date: none`: no date under the standfirst.
+- `card`: a picture already in the page's folder to show with a link, in place of `--card N`.
+
+A link in bold on a line of its own, `**[Play](play/)**`, is drawn as a button.
+
+`/between-houses/` is such a page; the game itself is in `between-houses/play/` and is not touched by the build.
+
 ## The picture shown with a link
 
     python3 _writing/build.py just-rigid-enough --card 2
@@ -47,8 +68,12 @@ days, so a changed card may not show at once in a chat where the link was alread
 - `## I. Chapter` headings (the number becomes tiles), `###` sub-headings, paragraphs, lists, `>` quotes,
   and `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`.
 - A picture on its own line: `![description](exhibits/exhibit-01.jpg)`. An italic paragraph directly above
-  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text, which is the full width of the board's rows.
+  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text, which is the
+  width of the board's rows (at most about 740px: an article's board stops growing at a laptop's size, so
+  lines stay readable on a big monitor). Each picture's address carries a mark of its contents (`?v=…`), so a
+  replaced picture is fetched afresh.
 - A paragraph holding only `◆` is a break inside a chapter.
+- `**[Label](address)**` alone on a line is a button.
 - Note numbers are Unicode superscripts in the text (¹ ² ³); they link to the numbered list under `## Notes`.
 - A backslash keeps the next character as it is (`\~`, `\*`).
 

@@ -114,12 +114,12 @@ Colours (CSS variables; the first four are defined in `reader.css`, the rest in 
 | `--well` | `rgba(0,0,0,.3)` | The reading panel, over the frame `#1f1a15` |
 
 Sizes are in em of the article's base size, which is **19px on desktop and 18px below 640px**. Tile sizes are in
-`--tw`, the board's tile pitch, which the board works out from the window (about 21px on a laptop, 12px on a
-phone). A tile is 0.86 wide and 1.42 tall in its own size, with a 0.14 gap.
+`--tw`, the board's tile pitch, which the board works out from the window (up to 18px on an article page, 12px
+on a phone; the home board goes up to 30px). A tile is 0.86 wide and 1.42 tall in its own size, with a 0.14 gap.
 
 | Element | Setting |
 |---|---|
-| Reading panel | As wide as the board's rows (40 tiles on desktop, 28 on phones). The text runs its full width, from the section icon's left edge to the Back button's right edge. |
+| Reading panel | As wide as the board's rows (40 tiles on desktop, 28 on phones). The text runs its full width, from the section icon's left edge to the Back button's right edge. On an article page the board stops growing at 18px a tile (`MAX_TW` in `board.js`), so the text is never wider than about 740px (some 90 characters a line, roughly 15cm on a 14-inch laptop) however large the window. A browser cannot tell a screen's physical size, so the limit is in CSS pixels. |
 | Section bar | Pencil icon, `WRITING` in Geist Mono 500 italic at 0.95tw, tracking .14em, amber; a Back pill at the right |
 | Title | Flip tiles at **1.5tw**, amber, left-aligned, wrapping at word breaks (26 tiles a line on desktop, 18 on phones); 1.5tw above, 1.2tw below |
 | Standfirst | Serif italic 400, 1em/1.5 (the same size as the text), left-aligned, balanced wrap |
@@ -147,8 +147,10 @@ phone). A tile is 0.86 wide and 1.42 tall in its own size, with a 0.14 gap.
 - The build converts every picture to WebP at quality 82 and its original pixel size; transparency is flattened
   onto white. Width and height are written into the page so nothing jumps as pictures load, and all load
   lazily.
-- **Ask for exhibits at 2,000px wide or more.** The column is up to 840 CSS px on desktop, so anything under
-  about 1,700px looks soft on high-density screens. Say so to the author instead of upscaling.
+- **Ask for exhibits at 2,000px wide or more.** The column is up to 740 CSS px on desktop, so anything under
+  about 1,500px looks soft on high-density screens. Say so to the author instead of upscaling.
+- A picture's address in the page ends in `?v=` and a mark of the file's contents, so a replaced exhibit is
+  fetched afresh by browsers that had the old one.
 - **Flag very tall exhibits.** At full width a picture taller than about 1:1 fills more than a laptop screen;
   one at 1:2.5 runs to two and a half screens. Tall collages are better re-exported in a wider format.
 
@@ -203,8 +205,8 @@ serif text.
 
 At 1440×900 and 390×844, with no console errors:
 
-- The frame is the same size as the home page's; the name tiles flip and lead home; Back goes to
-  `/#writing`.
+- The frame is the home page's, except that it stops growing at a laptop's size: on a 1504×1560 window the
+  text is still about 740px wide. The name tiles flip and lead home; Back goes to `/#writing`.
 - The title flips in, in amber, starting at the icon's left edge. Text and exhibits share that left edge
   and end at the Back button's right edge. No sideways scrolling.
 - Date reads `DD MON YYYY`. A draft shows its notice; a published piece does not.
@@ -214,6 +216,35 @@ At 1440×900 and 390×844, with no console errors:
 - Vietnamese text shows its marks in text, captions and code.
 - Counts from the build's summary line match the Markdown: pictures, notes, chapters.
 - With JavaScript off, the page is still a readable article.
+
+## Project pages
+
+A project's landing page uses the same build and look. Its Markdown opens with a settings comment:
+
+```
+<!--
+section: Projects
+date: none
+card: play/share.png
+-->
+# Between Houses
+
+*One line about it.*
+
+**[Play](play/)**
+```
+
+- `section: Projects` gives it the Projects icon and label and sends Back to `/#projects`. `Writing` is the
+  default.
+- `date: none` leaves out the date.
+- `card:` names a picture already in the page's folder as the link-preview picture.
+- A bold link alone on a line is a button: an amber pill with a play triangle, Geist Mono 500 at .8em,
+  capitals, tracking .2em, dark text `#1a1510`.
+- Screenshots are ordinary pictures with optional italic captions above them.
+
+`/between-houses/` is built this way from `_writing/between-houses.md`. The game is in `between-houses/play/`,
+which the build never touches. On the board, a project row links to the landing page with
+`data-hover="OPEN"`.
 
 ## Deploying
 
