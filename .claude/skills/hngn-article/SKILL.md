@@ -209,6 +209,10 @@ At 1440×900 and 390×844, with no console errors:
 - The frame is the same size as the home page's at every window size. On a 1504×1560 window the frame is
   about 1,350px wide and the article inside it is still 738px, centred. The name tiles flip and lead home;
   Back goes to `/#writing`.
+- The frame's width and left edge (`.board`'s `getBoundingClientRect()`) are identical, to the hundredth of a
+  pixel, on the board, a photo collage, one photo, an article and a project page, also with scrollbars that
+  take up room. `board.js` pins the measured width on the frame and the page always keeps its scrollbar
+  track (`html { overflow-y: scroll }`); do not give a view a width of its own.
 - The title flips in, in amber. Title, text and exhibits share one left edge; on a laptop-sized or smaller
   window that edge is the section icon's and the right edge is the Back button's. No sideways scrolling.
 - Date reads `DD MON YYYY`. A draft shows its notice; a published piece does not.
