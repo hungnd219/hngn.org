@@ -313,10 +313,11 @@
   // So it builds a blank copy of the home board, which is only ever measured: keep these row counts
   // the same as index.html (arrivals, departures).
   const HOME_ROWS = { top: 5, bottom: 5 };
-  // The board grows with the window, up to 30px a tile. Text is as wide as the board's rows but does not
-  // grow with them, so on a big monitor an article's lines would run far too long: an article's board
-  // stops at a 14-inch laptop's size (18px a tile: about 740px of text, some 90 characters a line).
-  const MAX_TW = DOC ? 18 : 30;
+  // The board grows with the window, up to 30px a tile, and an article's frame with it (like a gallery's).
+  // Its text does not grow, so on a big monitor the lines would run far too long: reader.css holds the
+  // article itself to a 14-inch laptop's width, and inside it tiles are sized as on a board of at most
+  // this many pixels a tile (--dtw), so the title and chapter numbers keep step with the text.
+  const DOC_TW = 18;
 
   function parseItems(ol) {
     const rows = [];
@@ -777,12 +778,13 @@
     const gutter = vw < 640 ? 8 : 24;
     const avail = Math.min(vw - 2 * gutter, 1800);
     const mode = vw < 640 ? 'compact' : 'full';
-    let tw = Math.max(10, snap(Math.min(avail / UNITS[mode], MAX_TW)));
+    let tw = Math.max(10, snap(Math.min(avail / UNITS[mode], 30)));
     const setVars = () => {
       const hw = mode === 'compact'
         ? snap(Math.min(tw * 2.4, (avail - tw * 1.6) / NAME.length))
         : snap(Math.min(tw * 2.3, 64));
       root.style.setProperty('--tw', tw + 'px');
+      root.style.setProperty('--dtw', Math.min(tw, DOC_TW) + 'px');
       root.style.setProperty('--hw', hw + 'px');
       root.style.setProperty('--slots', SLOTS[mode]);
       state.tw = tw;
@@ -799,7 +801,7 @@
     const w = Math.max(root.offsetWidth, root.scrollWidth);
     let exact = tw * avail / w;
     if (mode === 'full') exact = Math.min(exact, Math.max(16, tw * (innerHeight - 2 * gutter) / root.offsetHeight));
-    const next = Math.max(10, snap(Math.min(exact, MAX_TW)));
+    const next = Math.max(10, snap(Math.min(exact, 30)));
     if (next !== tw) { tw = next; setVars(); }
     if (view) { root.classList.add(view); sizeStage(); window.scrollTo(0, scrollY); }
   }

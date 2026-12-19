@@ -29,15 +29,19 @@ where it belongs:
 
     <!--
     section: Projects
-    date: none
     card: play/share.png
+    pictures: bare
     -->
     # Between Houses
 
 - `section`: `Writing` (the default) or `Projects`. It sets the icon and label above the title and where Back
   leads.
-- `date: none`: no date under the standfirst.
+- `date: none`: no date under the standfirst. (A date line may also be just a month: `Nov 2026`.)
 - `card`: a picture already in the page's folder to show with a link, in place of `--card N`.
+- `pictures: bare`: pictures are shown as they are, without the white card (for screenshots and photographs).
+
+Pictures on consecutive lines, with no blank line between them, sit side by side; rows of pictures that
+follow one another are a small gap apart, like a grid.
 
 A link in bold on a line of its own, `**[Play](play/)**`, is drawn as a button.
 
@@ -68,10 +72,11 @@ days, so a changed card may not show at once in a chat where the link was alread
 - `## I. Chapter` headings (the number becomes tiles), `###` sub-headings, paragraphs, lists, `>` quotes,
   and `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`.
 - A picture on its own line: `![description](exhibits/exhibit-01.jpg)`. An italic paragraph directly above
-  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text, which is the
-  width of the board's rows (at most about 740px: an article's board stops growing at a laptop's size, so
-  lines stay readable on a big monitor). Each picture's address carries a mark of its contents (`?v=…`), so a
-  replaced picture is fetched afresh.
+  it is its caption (`*Exhibit 1. ...*`). Pictures are shown at the width of the text, which is at
+  most about 740px: the frame grows with the window like the home board's, but the article inside it is held
+  to a laptop's width and centred, so lines stay readable on a big monitor. Each picture's address carries a mark of its contents (`?v=…`), so a
+  replaced picture is fetched afresh. A PNG of 256 colours or fewer (pixel art, flat diagrams) is kept exact;
+  other pictures are compressed at quality 82.
 - A paragraph holding only `◆` is a break inside a chapter.
 - `**[Label](address)**` alone on a line is a button.
 - Note numbers are Unicode superscripts in the text (¹ ² ³); they link to the numbered list under `## Notes`.

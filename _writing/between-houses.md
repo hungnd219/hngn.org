@@ -1,24 +1,20 @@
 <!--
 section: Projects
-date: none
 card: play/share.png
+pictures: bare
 -->
 # Between Houses
 
-*An 8-bit adventure about two cats finding a home together.*
+*An 8-bit adventure about two cats finding a home together. Inspired by real cats, humans and events.*
+
+Nov 2026
 
 **[Play](play/)**
 
-Placeholder text. A short description of the game goes here: what it is, how long it takes, how to play it on a phone or with a keyboard.
+![The title screen: two cats on a rooftop watching the sun set over a city, under the words Between Houses](shots/01-title-press-x.png)
 
-*Placeholder screenshot: the title screen.*
+![In a park, an orange cat named Cheetos says "Fight me! A play fight. If I win, I win." with the choices Fight him and Not now](shots/04-cheetos-dialog-choice.png)
+![A battle at night: the Tabby and the Orange face Mamacat and a white cat, with a menu of moves](shots/05-battle-mamacat.png)
 
-![The title screen of Between Houses: two cats on a rooftop at sunset](shots/shot-01.png)
-
-A second placeholder paragraph, to show how text sits between two screenshots.
-
-*Placeholder screenshot: the opening scene.*
-
-![A rainy street at night, a figure standing under a covered walkway](shots/shot-02.png)
-
-**[Play](play/)**
+![Two cats on a sidewalk outside a building named Garnet; the caption reads "The Tabby meows. A mew answers right away, close by, to the east. It sounds cranky."](shots/06-sidewalk-garnet-meow.png)
+![The cats' status screen: the Tabby and the Orange with their health and moves, and a list of things to try](shots/07-cats-sheet-to-try.png)

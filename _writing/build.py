@@ -125,6 +125,15 @@ def slug_of(text):
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 
+def month_of(text):
+    """A line that is only a month and a year (Nov 2026, November 2026): (2026, 11)."""
+    m = re.fullmatch(r'([A-Za-z]{3,9})\.? (\d{4})', text.strip())
+    names = [n.lower() for n in MONTHS]
+    if m and m.group(1)[:3].lower() in names:
+        return int(m.group(2)), names.index(m.group(1)[:3].lower()) + 1
+    return None
+
+
 def date_of(text):
     """A line that is only a date: 11 Dec 2026, December 11, 2026 or 2026-12-11."""
     t = text.strip().replace('.', '')
@@ -154,14 +163,17 @@ def build(slug, bundle=None, date=None, card=None):
     if m:
         for line in m.group(1).strip().splitlines():
             k, sep, v = line.partition(':')
-            if not sep or k.strip().lower() not in ('section', 'date', 'card'):
-                raise Unsupported(f'Setting not understood: "{line.strip()}" (known: section, date, card)')
+            if not sep or k.strip().lower() not in ('section', 'date', 'card', 'pictures'):
+                raise Unsupported(f'Setting not understood: "{line.strip()}" (known: section, date, card, pictures)')
             opts[k.strip().lower()] = v.strip()
         text = text[m.end():]
     section = opts.get('section', 'Writing')
     if section not in SECTIONS:
         raise Unsupported(f'section: {section} is not one of {", ".join(SECTIONS)}')
     icon, back, kind = SECTIONS[section]
+    if opts.get('pictures', 'cards') not in ('cards', 'bare'):
+        raise Unsupported(f'pictures: {opts["pictures"]} is not "cards" (on white, the default) or "bare"')
+    bare = opts.get('pictures') == 'bare'   # screenshots and photographs: no white card around them
     blocks = [b.strip('\n') for b in re.split(r'\n\s*\n', text)]
     if not blocks or not blocks[0].startswith('# '):
         raise Unsupported('The file must start with "# Title".')
@@ -184,6 +196,8 @@ def build(slug, bundle=None, date=None, card=None):
             byline = inl.render(b, notes=False)
         elif day is None and date_of(b):
             day = date_of(b)
+        elif day is None and month_of(b):
+            day = month_of(b)
         else:
             break
         blocks.pop(0)
@@ -195,6 +209,10 @@ def build(slug, bundle=None, date=None, card=None):
         m = re.search(r'<time datetime="(\d{4}-\d\d-\d\d)"', (out / 'index.html').read_text(encoding='utf-8'))
         day = m and datetime.date.fromisoformat(m.group(1))
     day = day or datetime.date.today()
+    if isinstance(day, tuple):   # a month, not a day
+        stamp, shown = f'{day[0]}-{day[1]:02d}', f'{MONTHS[day[1] - 1]} {day[0]}'
+    else:
+        stamp, shown = day.isoformat(), f'{day.day} {MONTHS[day.month - 1]} {day.year}'
 
     body, used = [], []
     in_notes = False
@@ -212,7 +230,10 @@ def build(slug, bundle=None, date=None, card=None):
                         im = im.convert('RGBA')
                         white = Image.new('RGBA', im.size, 'white')
                         im = Image.alpha_composite(white, im)
-                    im.convert('RGB').save(dest, 'WEBP', quality=WEBP_QUALITY, method=6)
+                    im = im.convert('RGB')
+                    # pixel art and other flat pictures of a few colours stay exact (and come out smaller)
+                    flat = Path(path).suffix.lower() == '.png' and im.getcolors(256) is not None
+                    im.save(dest, 'WEBP', method=6, **({'lossless': True} if flat else {'quality': WEBP_QUALITY}))
             if not dest.exists():
                 raise Unsupported(f'Picture not found: {dest} (pass the bundle folder to convert it)')
             with Image.open(dest) as im:
@@ -236,7 +257,7 @@ def build(slug, bundle=None, date=None, card=None):
                 text = f'<span class="exn">{m.group(1)}.</span>{m.group(3)}'
             cap = f'<figcaption>{text}</figcaption>'
         src_ = attr(stamped(name))
-        return (f'<figure class="exhibit"{fid}>{cap}'
+        return (f'<figure class="exhibit{" bare" if bare else ""}"{fid}>{cap}'
                 f'<a href="{src_}" target="_blank" rel="noopener" title="Open full size">'
                 f'<img src="{src_}" alt="{attr(smart_quotes(alt))}" width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>')
 
@@ -272,6 +293,9 @@ def build(slug, bundle=None, date=None, card=None):
             body.append('<p class="cta">' + inl.render(b[2:-2], notes=False).replace('<a ', '<a class="btn" ', 1) + '</p>')
         elif image_of(b):
             body.append(figure(image_of(b)))
+        elif '\n' in b and all(image_of(line.strip()) for line in b.split('\n')):   # pictures on consecutive lines: side by side
+            row = [figure(image_of(line.strip())) for line in b.split('\n')]
+            body.append(f'<div class="pics" style="--n: {len(row)}">' + ''.join(row) + '</div>')
         elif image_of(nxt) and re.fullmatch(r'\*[^*].*\*', b, re.S):
             body.append(figure(image_of(nxt), b[1:-1]))   # a caption in italics, directly above its picture
             i += 1
@@ -304,7 +328,7 @@ def build(slug, bundle=None, date=None, card=None):
     desc = plain(dek) if dek else ''
     head = [f'<h1>{title}</h1>']
     if dek: head.append(f'<p class="dek">{dek}</p>')
-    meta = [f'<p class="date"><time datetime="{day.isoformat()}">{day.day} {MONTHS[day.month - 1]} {day.year}</time></p>'] if dated else []
+    meta = [f'<p class="date"><time datetime="{stamp}">{shown}</time></p>'] if dated else []
     if draft: meta.append(f'<p class="flag">{flag}</p>')
     if meta: head.append('<div class="meta">' + ''.join(meta) + '</div>')
     author = plain(byline)[3:].strip() if byline else ''
@@ -358,7 +382,7 @@ def build(slug, bundle=None, date=None, card=None):
         print(f'  ! not used by the article any more: {p.relative_to(SITE)}')
     words = len(re.findall(r'\w+', plain(' '.join(body))))
     print(f'{slug}/index.html: "{name}"{" (draft: not indexed by search engines)" if draft else ""}, '
-          f'{f"dated {day.day} {MONTHS[day.month - 1]} {day.year}" if dated else "undated"}, in {section}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes'
+          f'{f"dated {shown}" if dated else "undated"}, in {section}, about {words:,} words, {len(pictures)} pictures, {len(inl.refs)} notes'
           + (f', link preview: exhibit {card}' if card else ''))
 
 

@@ -8,6 +8,10 @@
   font-size: 1.1875rem; /* 19px */
 }
 @media (max-width: 639px) { .essay { font-size: 1.125rem; } } /* 18px */
+/* The frame is the board's, as wide as the home page's. The article inside it is held to a readable width
+   (about 90 characters a line; a 14-inch laptop's worth), centred, and its tiles are sized to match:
+   --dtw is the board's tile size, but never more than a laptop's (set by board.js). */
+.board.doc .essay { max-width: 46.125rem; margin: 0 auto; --tw: var(--dtw, 18px); }
 
 /* ---------- the frame ---------- */
 /* shown in place of the panels; same width as the board's rows, like the photo galleries */
@@ -117,6 +121,13 @@ a.back { text-decoration: none; }
 .prose figure a { display: block; padding: clamp(4px, 1.2%, 9px); background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 .5em 1.6em rgba(0, 0, 0, .55); }
 .prose figure a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .prose figure img { display: block; width: 100%; height: auto; background: #fff; }
+/* screenshots and photographs (pictures: bare): no card; and pictures side by side, a small gap apart */
+.prose figure.bare a { padding: 0; background: none; border-radius: 2px; overflow: hidden; }
+.prose figure.bare img { background: #000; }
+.prose .pics { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: var(--gap); margin: 2.2em 0 2.4em; }
+.prose .pics figure { margin: 0; }
+.prose { --gap: .7em; }
+.prose figure + .pics, .prose .pics + .pics, .prose .pics + figure { margin-top: calc(var(--gap) - 2.4em); } /* a block of pictures: one gap throughout */
 /* ---------- without the board (no JavaScript) ---------- */
 [data-page="article"] .source { max-width: 40rem; padding: 1rem 0 3rem; }
 .source .site { margin: 0 0 2.5rem; text-align: center; font: 500 .8rem/1 var(--font-label); letter-spacing: .2em; text-transform: uppercase; }
