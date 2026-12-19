@@ -773,10 +773,21 @@
   // sizes snap to the screen's physical pixels (a third of a CSS pixel on a 3x phone), not whole
   // CSS pixels, so a phone-sized board can use nearly all of the screen's width
   const snap = (v) => { const r = window.devicePixelRatio || 1; return Math.floor(v * r) / r; };
+  // The height the board is fitted to: the window's with the browser's bars showing (100svh). On tablets
+  // the bars slide away as a long page scrolls, which must not make a gallery or an article wider than
+  // the board they were opened from.
+  const viewH = (() => {
+    const probe = h('div', null, { 'aria-hidden': 'true', style: 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none' });
+    return () => {
+      if (!probe.isConnected) document.body.append(probe);
+      return probe.offsetHeight || innerHeight;
+    };
+  })();
   function layout() {
     const vw = document.documentElement.clientWidth;
     const gutter = vw < 640 ? 8 : 24;
-    const avail = Math.min(vw - 2 * gutter, 1800);
+    // the room there is: the page's own width (which leaves out the space kept for a scrollbar), less its margins
+    const avail = Math.min((document.body.clientWidth || vw) - 2 * gutter, 1800);
     const mode = vw < 640 ? 'compact' : 'full';
     let tw = Math.max(10, snap(Math.min(avail / UNITS[mode], 30)));
     const setVars = () => {
@@ -796,13 +807,17 @@
     const view = ['gal', 'doc'].find((c) => root.classList.contains(c));
     const scrollY = window.scrollY; // hiding a long gallery or article to measure would otherwise jump the page
     root.classList.remove('gal', 'doc'); // measure the board itself, not the gallery or article
+    root.style.width = '';
     fitTicker(); // fixed tile count, so the board can be measured with it in place
     // refine from the real size (everything scales with --tw); on larger screens also fit the height
     const w = Math.max(root.offsetWidth, root.scrollWidth);
     let exact = tw * avail / w;
-    if (mode === 'full') exact = Math.min(exact, Math.max(16, tw * (innerHeight - 2 * gutter) / root.offsetHeight));
+    if (mode === 'full') exact = Math.min(exact, Math.max(16, tw * (viewH() - 2 * gutter) / root.offsetHeight));
     const next = Math.max(10, snap(Math.min(exact, 30)));
     if (next !== tw) { tw = next; setVars(); }
+    // every view keeps exactly this width: a gallery or an article works its own out from the tile size,
+    // which can come to a hair more than the board's rows
+    root.style.width = getComputedStyle(root).width;
     if (view) { root.classList.add(view); sizeStage(); window.scrollTo(0, scrollY); }
   }
 

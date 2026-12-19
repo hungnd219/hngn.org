@@ -1,5 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* the page always has its scrollbar's track (where scrollbars take up room at all), so the board is the same
+   width, in the same place, on a short page (the board, one photo) and a long one (a gallery, an article) */
+html { -webkit-text-size-adjust: 100%; overflow-y: scroll; }
 
 :root {
   color-scheme: dark;
