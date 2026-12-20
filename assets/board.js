@@ -1168,6 +1168,19 @@
         const up = note && note.querySelector('a.up');
         if (up) up.setAttribute('href', '#' + ref.id);
       });
+      // a picture that fails to load (the browsers inside apps drop some) is asked for again, then in its
+      // smallest copy, which takes the least memory to open
+      const again = (img) => {
+        const n = img.hngnTries = (img.hngnTries || 0) + 1;
+        if (n > 3) return;
+        setTimeout(() => {
+          const small = (img.getAttribute('srcset') || '').split(',')[0].trim().split(/\s+/)[0];
+          if (n > 1 && small) { img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src = small; }
+          else img.src = img.getAttribute('src');
+        }, 600 * n);
+      };
+      DOC.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') again(e.target); }, true);
+      DOC.querySelectorAll('img').forEach((img) => { if (img.complete && !img.naturalWidth && img.currentSrc) again(img); });
     }
     const top = h('button', 'back', { type: 'button' }, '↑ Top');
     top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }));

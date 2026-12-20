@@ -13,7 +13,8 @@ With a new draft bundle (a folder holding `<slug>.md` and the pictures it refers
 
     python3 _writing/build.py just-rigid-enough path/to/unzipped-bundle
 
-This copies the Markdown here, converts every picture to WebP beside the page, and rewrites the page.
+This copies the Markdown here, converts every picture to WebP beside the page (with smaller copies for
+phones, which the page chooses between by itself), and rewrites the page.
 To rebuild from the Markdown already here, leave the folder out. It needs Python 3 and Pillow.
 
 A new bundle replaces the Markdown here outright, so edits made only in this copy are lost unless the source

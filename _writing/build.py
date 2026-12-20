@@ -37,6 +37,7 @@ SECTIONS = {
     'Projects': ('box', '../#projects', 'website'),
 }
 WEBP_QUALITY = 82
+SMALLER = (800, 1200)   # widths of the smaller copies of each picture, for phones and small windows
 CARD = (1200, 630)          # the link-preview picture: the size and shape most apps show without cropping
 CARD_GROUND = '#1f1a15'     # the board's frame colour
 SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
@@ -237,16 +238,37 @@ def build(slug, bundle=None, date=None, card=None):
             if not dest.exists():
                 raise Unsupported(f'Picture not found: {dest} (pass the bundle folder to convert it)')
             with Image.open(dest) as im:
-                pictures[path] = (name.as_posix(), *im.size)
+                pictures[path] = (name.as_posix(), *im.size, smaller(dest, im))
         return pictures[path]
+
+    def smaller(dest, im):
+        # Smaller copies beside the full-size one, for the page's srcset: a phone then opens a picture of the
+        # size it draws. A tall exhibit at full size takes some 50 MB of memory once opened, which the browsers
+        # inside apps (Instagram, Messenger) often refuse, leaving a broken picture.
+        w, h = im.size
+        flat = dest.read_bytes()[12:16] == b'VP8L'
+        copies = []
+        if flat:   # exact pictures get one exact copy, and only if they were doubled pixel art to begin with
+            half = im.convert('RGB').resize((w // 2, h // 2), Image.NEAREST)
+            if w % 2 == 0 and h % 2 == 0 and w // 2 >= 640 and half.resize((w, h), Image.NEAREST).tobytes() == im.convert('RGB').tobytes():
+                copies.append((w // 2, half, {'lossless': True}))
+        else:
+            copies = [(vw, None, {'quality': WEBP_QUALITY}) for vw in SMALLER if vw <= w * .8]
+        found = []
+        for vw, small, how in copies:
+            copy = dest.with_name(f'{dest.stem}-{vw}.webp')
+            if bundle or not copy.exists():
+                (small or im.convert('RGB').resize((vw, round(h * vw / w)), Image.LANCZOS)).save(copy, 'WEBP', method=6, **how)
+            found.append((copy.relative_to(out).as_posix(), vw))
+        return found
 
     def stamped(name):
         # the address with a mark of the file's contents, so a replaced picture is fetched afresh
         return f'{name}?v={hashlib.sha1((out / name).read_bytes()).hexdigest()[:8]}'
 
-    def figure(img, caption=None):
+    def figure(img, caption=None, per=1):
         alt, path = img
-        name, w, h = picture(path)
+        name, w, h, copies = picture(path)
         cap, fid = '', ''
         if caption:
             text = inl.render(caption)
@@ -257,9 +279,12 @@ def build(slug, bundle=None, date=None, card=None):
                 text = f'<span class="exn">{m.group(1)}.</span>{m.group(3)}'
             cap = f'<figcaption>{text}</figcaption>'
         src_ = attr(stamped(name))
+        # which copy to fetch: the text column is 738px wide at most, and about 88% of a narrower window
+        choice = (' srcset="' + ', '.join(f'{attr(stamped(n))} {vw}w' for n, vw in copies + [(name, w)]) + '"'
+                  f' sizes="(min-width: 860px) {round(738 / per)}px, {round(88 / per)}vw"') if copies else ''
         return (f'<figure class="exhibit{" bare" if bare else ""}"{fid}>{cap}'
                 f'<a href="{src_}" target="_blank" rel="noopener" title="Open full size">'
-                f'<img src="{src_}" alt="{attr(smart_quotes(alt))}" width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>')
+                f'<img src="{src_}" alt="{attr(smart_quotes(alt))}"{choice} width="{w}" height="{h}" loading="lazy" decoding="async"></a></figure>')
 
     image_of = lambda b: (lambda m: (m.group(1), m.group(2)) if m else None)(re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)\)', b))
     i = 0
@@ -294,7 +319,8 @@ def build(slug, bundle=None, date=None, card=None):
         elif image_of(b):
             body.append(figure(image_of(b)))
         elif '\n' in b and all(image_of(line.strip()) for line in b.split('\n')):   # pictures on consecutive lines: side by side
-            row = [figure(image_of(line.strip())) for line in b.split('\n')]
+            lines = b.split('\n')
+            row = [figure(image_of(line.strip()), per=len(lines)) for line in lines]
             body.append(f'<div class="pics" style="--n: {len(row)}">' + ''.join(row) + '</div>')
         elif image_of(nxt) and re.fullmatch(r'\*[^*].*\*', b, re.S):
             body.append(figure(image_of(nxt), b[1:-1]))   # a caption in italics, directly above its picture
@@ -375,7 +401,7 @@ def build(slug, bundle=None, date=None, card=None):
     out.mkdir(exist_ok=True)
     (out / 'index.html').write_text(page, encoding='utf-8')
 
-    names = {v[0] for v in pictures.values()}
+    names = {v[0] for v in pictures.values()} | {n for v in pictures.values() for n, _ in v[3]}
     folders = {(out / n).parent for n in names}   # only where this page keeps pictures: a page may have other things under it
     stale = [p for d in folders for p in d.glob('*.webp') if p.relative_to(out).as_posix() not in names]
     for p in stale:

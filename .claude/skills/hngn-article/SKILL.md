@@ -148,6 +148,13 @@ chapter numerals keep step with the text and not with the frame. A tile is 0.86 
 - The build converts every picture to WebP at quality 82 and its original pixel size; transparency is flattened
   onto white. Width and height are written into the page so nothing jumps as pictures load, and all load
   lazily.
+- Beside each full-size picture the build writes smaller copies, `-800` and `-1200` (pixel art that was
+  doubled gets its exact half instead), and lists them in the picture's `srcset`, so a phone opens a copy of
+  the size it draws; the link still opens the full file. This matters: a tall exhibit at full size takes about
+  50 MB of memory once opened, and the browsers inside apps (Instagram, Messenger) then show a broken picture.
+  `board.js` also asks again for a picture that failed, the last time in its smallest copy. Commit the copies
+  with the page. `sizes` assumes the text column (738px at most, about 88% of a narrower window): if the
+  column's width changes in `reader.css`, change it in `build.py` too.
 - **Ask for exhibits at 2,000px wide or more.** The column is up to 740 CSS px on desktop, so anything under
   about 1,500px looks soft on high-density screens. Say so to the author instead of upscaling.
 - A picture's address in the page ends in `?v=` and a mark of the file's contents, so a replaced exhibit is
@@ -217,6 +224,7 @@ At 1440×900 and 390×844, with no console errors:
   window that edge is the section icon's and the right edge is the Back button's. No sideways scrolling.
 - Date reads `DD MON YYYY`. A draft shows its notice; a published piece does not.
 - Every chapter numeral is a tile. Every exhibit has its label, is as wide as the text and opens full size.
+  At phone size every picture's `currentSrc` is a smaller copy (`-1200`, or `-800` on low-density screens).
 - Two-digit note numbers sit level. A note number jumps to its note and `↑` jumps back. Opening
   `/<slug>/#n40` directly lands on that note.
 - Vietnamese text shows its marks in text, captions and code.
