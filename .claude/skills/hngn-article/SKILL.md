@@ -135,6 +135,7 @@ chapter numerals keep step with the text and not with the frame. A tile is 0.86 
 | Sub-heading | Serif 600, 1.2em/1.25; 2.2em above, .6em below |
 | Break (`◆`) | An amber diamond about .4em across, centred, 2.3em above and below |
 | Quote | Italic, 2px `--amber-dim` rule on the left, 1.1em indent |
+| Email line | `HUNG@HNGN.ORG` as a mailto link, set like the date (Geist Mono 500, .66em, capitals, tracking .16em, `--glyph`, amber on hover, no underline); 3em below the last paragraph, above the notes. On every built page; `contact: none` in the settings comment leaves it out. The address is `EMAIL` in `build.py` |
 | Foot of page | Back and Top pills, centred, 2tw above |
 
 ### Exhibits
@@ -259,6 +260,7 @@ Nov 2026
   default.
 - The date line may be a month (`Nov 2026`) or a day. `date: none` leaves the date out.
 - `pictures: bare` shows pictures without the white card: right for screenshots and photographs.
+- `contact: none` leaves out the email line at the end.
 - A picture alone is full width. Pictures on consecutive lines (no blank line between) sit side by side, and
   picture blocks that follow one another are .7em apart, so one full-width picture and two rows of two read
   as one grid. Captions are optional.

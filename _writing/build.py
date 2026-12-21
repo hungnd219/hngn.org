@@ -30,6 +30,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
 ORIGIN = 'https://hngn.org'
+EMAIL = 'hung@hngn.org'   # shown at the end of every page
 # the screens on the home board a page can belong to: its icon there, where Back leads, and what kind of
 # page it is to sites that show link previews. The Markdown picks one with "section:" (see README).
 SECTIONS = {
@@ -164,8 +165,8 @@ def build(slug, bundle=None, date=None, card=None):
     if m:
         for line in m.group(1).strip().splitlines():
             k, sep, v = line.partition(':')
-            if not sep or k.strip().lower() not in ('section', 'date', 'card', 'pictures'):
-                raise Unsupported(f'Setting not understood: "{line.strip()}" (known: section, date, card, pictures)')
+            if not sep or k.strip().lower() not in ('section', 'date', 'card', 'pictures', 'contact'):
+                raise Unsupported(f'Setting not understood: "{line.strip()}" (known: section, date, card, pictures, contact)')
             opts[k.strip().lower()] = v.strip()
         text = text[m.end():]
     section = opts.get('section', 'Writing')
@@ -349,6 +350,10 @@ def build(slug, bundle=None, date=None, card=None):
             body.append(f'<p>{inl.render(b)}</p>')
     if in_notes:
         body.append('</section>')
+    # the email address at the end of the text, above the notes if there are any; "contact: none" leaves it out
+    if opts.get('contact', '').lower() != 'none':
+        at = next((k for k, b in enumerate(body) if b.startswith('<section class="notes">')), len(body))
+        body.insert(at, f'<p class="contact"><a href="mailto:{EMAIL}">{EMAIL}</a></p>')
 
     name = plain(title)
     desc = plain(dek) if dek else ''

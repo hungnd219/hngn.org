@@ -72,9 +72,9 @@ TCVN3 and .Vn fonts, which became part of the national standard in May 1993, sol
 
 ![How TCVN3 reused the slots of Western characters](exhibits/exhibit-04.png)
 
-The squatting took care of the 67 lowercase letters with diacritics, but there was still not enough room for all the accented capitals with tone marks, like Ổ, Ặ or Ừ. So the capital letters went into a twin font with the same name plus an “H” (for “hoa,” meaning capital), in which the lowercase keys produce uppercase letters. Type “r” in `.VnHelvetInsH` and you get “R.”¹⁴ In practice, people used the all-capital twin font as a convenient all-caps button for headings.
+The squatting took care of the 67 lowercase letters with diacritics, but there was still not enough room for all the accented capitals with tone marks, like Ổ, Ặ or Ừ. So the capital letters went into a twin font with the same name plus an “H” (for “hoa,” meaning capital), in which the lowercase keys produce uppercase letters. Type “r” in `.VnHelvetInsH` and you get “R.”¹⁴ In practice, people used the twin font as a convenient all-caps button for headings.
 
-Hence the name on the print shop’s font menu. “.Vn” for the TCVN3 Vietnamese set, “HelvetIns” for Helvetica Inserat, and “H” for the twin that holds the capitals. A slogan is all capitals, so the twin is the one on the banners.
+Hence the name on the print shop’s font menu. “.Vn” for the TCVN3 Vietnamese set, “HelvetIns” for Helvetica Inserat, and “H” for the twin that holds the uppercase letters. A slogan is all capitals, so the twin is the one on the banners.
 
 ◆
 

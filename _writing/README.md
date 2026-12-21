@@ -40,6 +40,8 @@ where it belongs:
 - `date: none`: no date under the standfirst. (A date line may also be just a month: `Nov 2026`.)
 - `card`: a picture already in the page's folder to show with a link, in place of `--card N`.
 - `pictures: bare`: pictures are shown as they are, without the white card (for screenshots and photographs).
+- `contact: none`: no email address at the end. Every page otherwise ends with hung@hngn.org (set like the date),
+  above the notes if it has any.
 
 Pictures on consecutive lines, with no blank line between them, sit side by side; rows of pictures that
 follow one another are a small gap apart, like a grid.
