@@ -163,6 +163,9 @@ body {
   padding: calc(var(--tw) * .18) calc(var(--tw) * .3);
   border-radius: calc(var(--tw) * .2);
   transition: background-color .2s;
+  /* a layer of its own, so the row's glow stays behind its tiles: without it Safari, while tiles are flipping,
+     sometimes paints the glow a second time over the first tile of each cell */
+  will-change: transform;
 }
 .row.hover { background: rgba(240, 176, 60, .09); }
 .row.sel { background: rgba(240, 176, 60, .09); } /* the open screen's departure: the same glow as a hovered row */
