@@ -131,7 +131,8 @@ export function createApp(input, opts = {}) {
         { label: WORDS.title.back, go: () => (picking = false, cursor = 0) },
       ];
     }
-    // Sandbox and Battle mode are for after the story: until then the row is gray, and says why when it is chosen
+    // Sandbox is for after the story: until then the row is gray, and says why when it is chosen. Battle mode
+    // is open from the start (1.0.5, the owner's word: beating the story is no longer needed for it).
     const after = (label, go) => (open || got.done ? { label, go } : { label, off: true, go: () => say(WORDS.title.locked.replace('{mode}', label)) });
     return [
       ...(save ? [{ label: WORDS.title.continue, go: () => begin(save) }] : []),
@@ -140,7 +141,7 @@ export function createApp(input, opts = {}) {
       ...(open || got.chapter > 0 ? [{ label: WORDS.title.missions, go: () => (picking = true, cursor = 0) }] : []),
       // both floors to roam, with no story in them (never saved: the saved game is left as it is)
       after(WORDS.title.sandbox, () => begin(null, 'sandbox')),
-      after(WORDS.title.battleMode, freeBattle),
+      { label: WORDS.title.battleMode, go: freeBattle },
       { label: WORDS.title.help, go: () => (page = 'help') },
       { label: sound(WORDS.title.sound), go: cycleSound },
     ];

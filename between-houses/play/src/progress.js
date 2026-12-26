@@ -4,7 +4,7 @@
 // replace the save, and what has been reached must not shrink when they do.
 //
 // The title menu reads it (app.js): Select chapter lists the chapters up to the furthest one
-// reached, and Sandbox and Battle mode are grayed out until the story is done. The game writes it
+// reached, and Sandbox is grayed out until the story is done (Battle mode is open from the start). The game writes it
 // whenever it would save (game.js). A game started from a chapter that had not been reached (the
 // hidden M key on the title menu, for whoever is testing) is marked `flags.peek`, and earns nothing here.
 import { HOME_STAGES } from './home.js';
